@@ -1,1 +1,0 @@
-// Event detail screen placeholder.
