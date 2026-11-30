@@ -78,7 +78,7 @@ For eksempel skal både forsiden og en mulig senere søgeskærm kunne bruge even
 
 ## `services/` – kommunikation med data
 
-Vi bruger `services/` til den konkrete kommunikation med systemer uden for komponenterne. Components og screens skal ikke kende URL'er, Firestore-kald eller Firebase-konfiguration; de beder en service om data gennem en hook.
+Vi bruger `services/` til kommunikation med systemer uden for komponenterne. Components og screens skal ikke kende URL'er, Firestore-kald eller Firebase-konfiguration; de beder en service om data gennem en hook.
 
 - `eventService.js` skal bede backend om eventdata.
 - `favoriteService.js` skal læse og skrive favoritter i Firestore.
