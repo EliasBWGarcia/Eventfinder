@@ -5,8 +5,8 @@ import { Image } from "expo-image";
 import { getCategory } from "../constants/categories";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
-// One saved place in the "All saved" list. `place` is an event plus an
-// optional `collectionName` (see constants/mockData.js).
+// One saved place in the "All saved" list. `place` is
+// { id, title, category, location: { name }, collectionName }.
 export default function SavedPlaceRow({ place, showDivider = false }) {
   const category = getCategory(place.category);
   // e.g. "Eat & drink · Torvehallerne".

@@ -8,7 +8,7 @@ import { colors, fonts, fontSizes, spacing, radii, sizes } from "../constants/th
 const OVERVIEW_EYEBROW = "YOUR COPENHAGEN, AT YOUR PACE";
 
 // A day's plan: summary card, the stops in order, and the Start my day button.
-// `plan` is { title, description, stops } (see constants/mockData.js).
+// `plan` is { title, description, stops } (see PlanStop for a stop).
 export default function DayPlan({ plan, header }) {
   return (
     <View>

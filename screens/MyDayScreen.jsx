@@ -8,8 +8,6 @@ import WeekStrip from "../components/WeekStrip";
 import DayPlan from "../components/DayPlan";
 import EmptyState from "../components/EmptyState";
 import SettingsSheet from "../components/SettingsSheet";
-import { plan as todaysPlan } from "../constants/mockData";
-import { isSameDay } from "../utils/dateUtils";
 import { colors, fonts, fontSizes, spacing, sizes, letterSpacing } from "../constants/theme";
 
 const SETTINGS_GEAR = require("../assets/myday/settings-gear.png");
@@ -19,8 +17,8 @@ export default function MyDayScreen() {
   const insets = useSafeAreaInsets();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [settingsVisible, setSettingsVisible] = useState(false);
-  // The mock plan is for today; every other day is empty.
-  const plan = isSameDay(selectedDate, new Date()) ? todaysPlan : null;
+  // No plan until the screen is connected to Firebase.
+  const plan = null;
 
   const planHeader = (
     <View style={styles.planHeader}>

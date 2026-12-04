@@ -2,7 +2,7 @@
 
 EventFinder er en mobilapp til at finde steder og begivenheder i København. Appen er bygget med Expo, React Native og almindelig JavaScript.
 
-Lige nu indeholder projektet **kun UI/design og Firebase-opsætningen**. Skærmene viser eksempeldata fra `constants/mockData.js`. Der er ingen backend koblet på endnu.
+Lige nu indeholder projektet **kun UI/design og Firebase-opsætningen**. Der er ingen data i appen endnu, så skærmene viser deres tomme tilstande.
 
 ## Kom i gang
 
@@ -41,7 +41,7 @@ index.js → App.js → navigation/AppNavigator.jsx → screens/ → components/
 | `screens/` | Hele skærme (se ovenfor) |
 | `components/` | Genbrugelige dele af brugerfladen |
 | `navigation/` | `AppNavigator.jsx` med de tre faner |
-| `constants/` | Faste værdier: `theme.js` (farver, fonte, størrelser), `categories.js`, `map.js` og `mockData.js` |
+| `constants/` | Faste værdier: `theme.js` (farver, fonte, størrelser), `categories.js` og `map.js` |
 | `hooks/` | `useUserLocation.js`, som henter brugerens position til kortet |
 | `utils/` | Små hjælpefunktioner til datoer, søgning og tekstformatering |
 | `services/` | `firebase.js` med Firebase-opsætningen |
@@ -56,12 +56,13 @@ index.js → App.js → navigation/AppNavigator.jsx → screens/ → components/
 
 ## Data
 
-Al data er eksempeldata fra `constants/mockData.js`:
+Der er ingen data endnu. Skærmene har tomme pladsholdere, som skal erstattes med data fra Firebase:
 
-- `favorites` og `collections` vises på FavoritesScreen.
-- `plan` vises på MyDayScreen, men kun for i dag. Andre dage viser den tomme tilstand.
+- `FavoritesScreen`: `favorites` og `collections` er tomme lister.
+- `MyDayScreen`: `plan` er `null`.
+- `DiscoverScreen`: kortet viser ingen events.
 
-Kortet på DiscoverScreen viser ingen events endnu.
+Komponenterne til at vise data (fx `SavedPlaceRow`, `CollectionCard` og `DayPlan`) er bevaret, og kommentaren øverst i hver fil beskriver, hvilket dataformat de forventer.
 
 ## Firebase
 

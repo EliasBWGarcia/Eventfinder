@@ -8,7 +8,9 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../c
 
 // One stop in the day plan: time on the left, a card on the right, and the
 // walk to the next stop underneath. A thin line links it to the next stop.
-// `stop` is { id, note, event, walkToNext } (see constants/mockData.js).
+// `stop` is { id, note, event, walkToNext }, where `event` is
+// { title, category, startDate, endDate, location: { name } } and
+// `walkToNext` is { minutes, meters } (null on the last stop).
 export default function PlanStop({ stop, highlighted = false }) {
   const { event, note, walkToNext } = stop;
   const category = getCategory(event.category);

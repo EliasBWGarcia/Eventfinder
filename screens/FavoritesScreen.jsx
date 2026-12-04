@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CollectionCard from "../components/CollectionCard";
 import SavedPlaceRow from "../components/SavedPlaceRow";
 import EmptyState from "../components/EmptyState";
-import { favorites, collections } from "../constants/mockData";
 import { searchEvents, formatPlaceCount } from "../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
@@ -15,6 +14,9 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../c
 export default function FavoritesScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
+  // Empty until the screen is connected to Firebase.
+  const favorites = [];
+  const collections = [];
 
   const visiblePlaces = searchEvents(favorites, query);
 
