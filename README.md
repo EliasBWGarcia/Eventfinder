@@ -43,7 +43,7 @@ Screens viser indholdet for brugeren. De bruger components til at bygge brugerfl
 
 Vi bruger `screens/` til komponenter, der repræsenterer en komplet side i appen. En screen samler data og brugerflade for én brugeropgave, men bør ikke selv indeholde gentagen logik.
 
-- `HomeScreen.jsx` skal være forsiden med kort, filtre og en liste over events.
+- `DiscoverScreen.jsx` er forsiden med kort, søgning og filtre.
 - `EventDetailScreen.jsx` skal vise alle oplysninger om én valgt begivenhed.
 - `FavoritesScreen.jsx` skal vise de events, brugeren har gemt.
 
@@ -116,12 +116,12 @@ Vi bruger et fælles eventformat, så resten af appen ikke behøver vide, hvilke
 
 ### Events
 
-1. `HomeScreen` bruger `useEvents`.
+1. `DiscoverScreen` bruger `useEvents`.
 2. `useEvents` kalder `eventService`.
 3. `eventService` kalder et Firebase Cloud Functions-endpoint.
 4. Cloud Functions henter data fra de eksterne API'er.
 5. Cloud Functions normaliserer data til et fælles format og sender dem tilbage til appen.
-6. `HomeScreen` sender eventdata videre til fx `EventMap` og `EventCard`.
+6. `DiscoverScreen` sender eventdata videre til fx `EventMap` og `EventCard`.
 
 ### Favoritter
 

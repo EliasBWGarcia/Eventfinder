@@ -2,8 +2,8 @@ export const mockEvents = [
   {
     id: "mock-1",
     source: "mock",
-    title: "Jazzkoncert i København",
-    description: "En aften med livemusik i Studenterhuset.",
+    title: "Jazz concert in Copenhagen",
+    description: "An evening of live music at Studenterhuset.",
     category: "music",
     startDate: "2026-12-10T19:00:00+01:00",
     endDate: "2026-12-10T22:00:00+01:00",
@@ -19,8 +19,8 @@ export const mockEvents = [
   {
     id: "mock-2",
     source: "mock",
-    title: "Kreativ workshop",
-    description: "En kreativ eftermiddag på biblioteket.",
+    title: "Creative workshop",
+    description: "A creative afternoon at the library.",
     category: "culture",
     startDate: "2026-12-12T14:00:00+01:00",
     endDate: "2026-12-12T16:00:00+01:00",
@@ -36,8 +36,8 @@ export const mockEvents = [
   {
     id: "mock-3",
     source: "mock",
-    title: "Madmarked",
-    description: "Street food og hyggelig stemning.",
+    title: "Food market",
+    description: "Street food and a cosy atmosphere.",
     category: "food_drink",
     startDate: "2026-12-15T12:00:00+01:00",
     endDate: "2026-12-15T18:00:00+01:00",
