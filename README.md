@@ -56,7 +56,7 @@ constants/
   categories.js             Kategorierne med ikon og farve
 utils/
   dateUtils.js              Datoer og klokkeslæt
-  eventUtils.js             Afstande og antal
+  formatUtils.js            Afstande og antal
 services/
   firebase.js               Firebase-opsætningen
 assets/                     Ikoner og billeder, opdelt efter skærm

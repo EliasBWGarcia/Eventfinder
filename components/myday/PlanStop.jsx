@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 
 import { getCategory } from "../../constants/categories";
 import { formatTime, formatDuration, minutesBetween } from "../../utils/dateUtils";
-import { formatWalk } from "../../utils/eventUtils";
+import { formatWalk } from "../../utils/formatUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
 // `stop` is { id, note, event, walkToNext }.

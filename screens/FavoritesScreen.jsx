@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
 import EmptyState from "../components/common/EmptyState";
-import { formatPlaceCount } from "../utils/eventUtils";
+import { formatPlaceCount } from "../utils/formatUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
 // Saved tab.

@@ -2,7 +2,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import PlanStop from "./PlanStop";
 import { formatTime } from "../../utils/dateUtils";
-import { formatDistance } from "../../utils/eventUtils";
+import { formatDistance } from "../../utils/formatUtils";
 import { colors, fonts, fontSizes, spacing, radii, sizes } from "../../constants/theme";
 
 // "3 stops  ·  12:00–16:00  ·  2.4 km on foot".
