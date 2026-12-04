@@ -1,10 +1,10 @@
 import { View, Text, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 
-import { getCategory } from "../constants/categories";
-import { formatTime, formatDuration, minutesBetween } from "../utils/dateUtils";
-import { formatWalk } from "../utils/eventUtils";
-import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
+import { getCategory } from "../../constants/categories";
+import { formatTime, formatDuration, minutesBetween } from "../../utils/dateUtils";
+import { formatWalk } from "../../utils/eventUtils";
+import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
 // One stop in the day plan: time on the left, a card on the right, and the
 // walk to the next stop underneath. A thin line links it to the next stop.

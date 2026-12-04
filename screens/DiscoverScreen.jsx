@@ -3,8 +3,8 @@ import { View, Text, StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import SearchBar from "../components/SearchBar";
-import EventMap from "../components/EventMap";
+import SearchBar from "../components/discover/SearchBar";
+import EventMap from "../components/discover/EventMap";
 import { colors, fonts, fontSizes, spacing } from "../constants/theme";
 
 const CITY = "Copenhagen";

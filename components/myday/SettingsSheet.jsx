@@ -14,8 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 
 import SettingsRow from "./SettingsRow";
-import appConfig from "../app.json";
-import { colors, fonts, fontSizes, spacing, radii, sizes } from "../constants/theme";
+import appConfig from "../../app.json";
+import { colors, fonts, fontSizes, spacing, radii, sizes } from "../../constants/theme";
 
 // The sheet covers 341 of the 402pt-wide Figma frame.
 const SHEET_WIDTH_RATIO = 341 / 402;

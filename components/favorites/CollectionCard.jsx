@@ -2,9 +2,9 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 
-import { getCategory } from "../constants/categories";
-import { formatPlaceCount } from "../utils/eventUtils";
-import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
+import { getCategory } from "../../constants/categories";
+import { formatPlaceCount } from "../../utils/eventUtils";
+import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
 // A saved collection (a list of places), tinted by its main category.
 // `collection` is { id, name, category, placeCount }.

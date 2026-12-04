@@ -2,8 +2,8 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 
-import { getCategory } from "../constants/categories";
-import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
+import { getCategory } from "../../constants/categories";
+import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
 // One saved place in the "All saved" list. `place` is
 // { id, title, category, location: { name }, collectionName }.

@@ -4,10 +4,10 @@ import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import WeekStrip from "../components/WeekStrip";
-import DayPlan from "../components/DayPlan";
-import EmptyState from "../components/EmptyState";
-import SettingsSheet from "../components/SettingsSheet";
+import WeekStrip from "../components/myday/WeekStrip";
+import DayPlan from "../components/myday/DayPlan";
+import EmptyState from "../components/common/EmptyState";
+import SettingsSheet from "../components/myday/SettingsSheet";
 import { colors, fonts, fontSizes, spacing, sizes, letterSpacing } from "../constants/theme";
 
 const SETTINGS_GEAR = require("../assets/myday/settings-gear.png");

@@ -2,8 +2,8 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import DayOverviewCard from "./DayOverviewCard";
 import PlanStop from "./PlanStop";
-import { summarizePlan } from "../utils/planUtils";
-import { colors, fonts, fontSizes, spacing, radii, sizes } from "../constants/theme";
+import { summarizePlan } from "../../utils/planUtils";
+import { colors, fonts, fontSizes, spacing, radii, sizes } from "../../constants/theme";
 
 const OVERVIEW_EYEBROW = "YOUR COPENHAGEN, AT YOUR PACE";
 

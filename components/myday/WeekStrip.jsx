@@ -1,7 +1,7 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
-import { getWeekDays, isSameDay, weekdayLabel } from "../utils/dateUtils";
-import { colors, fonts, fontSizes, spacing, radii, sizes } from "../constants/theme";
+import { getWeekDays, isSameDay, weekdayLabel } from "../../utils/dateUtils";
+import { colors, fonts, fontSizes, spacing, radii, sizes } from "../../constants/theme";
 
 // The current week (Monday to Sunday). Tapping a day selects it.
 export default function WeekStrip({ selectedDate, onSelect }) {

@@ -4,9 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import CollectionCard from "../components/CollectionCard";
-import SavedPlaceRow from "../components/SavedPlaceRow";
-import EmptyState from "../components/EmptyState";
+import CollectionCard from "../components/favorites/CollectionCard";
+import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
+import EmptyState from "../components/common/EmptyState";
 import { searchEvents, formatPlaceCount } from "../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 

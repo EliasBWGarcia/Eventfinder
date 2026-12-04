@@ -3,11 +3,11 @@ import { View, Pressable, StyleSheet } from "react-native";
 import MapView from "react-native-maps";
 import { Image } from "expo-image";
 
-import useUserLocation from "../hooks/useUserLocation";
-import { CITY_REGION, USER_ZOOM, MAP_ANIMATION_MS } from "../constants/map";
-import { colors, spacing, radii, iconSizes, sizes, shadows } from "../constants/theme";
+import useUserLocation from "../../hooks/useUserLocation";
+import { CITY_REGION, USER_ZOOM, MAP_ANIMATION_MS } from "../../constants/map";
+import { colors, spacing, radii, iconSizes, sizes, shadows } from "../../constants/theme";
 
-const LOCATE = require("../assets/discover/locate.svg");
+const LOCATE = require("../../assets/discover/locate.svg");
 
 // Interactive map of Copenhagen. react-native-maps uses Apple Maps on iOS
 // and Google Maps on Android by default, and both work in Expo Go.

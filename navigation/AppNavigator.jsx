@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import DiscoverScreen from "../screens/DiscoverScreen";
 import FavoritesScreen from "../screens/FavoritesScreen";
 import MyDayScreen from "../screens/MyDayScreen";
-import TabBar from "../components/TabBar";
+import TabBar from "./TabBar";
 
 const Tab = createBottomTabNavigator();
 

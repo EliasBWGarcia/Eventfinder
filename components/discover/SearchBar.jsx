@@ -1,9 +1,9 @@
 import { View, TextInput, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 
-import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
+import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
-const SEARCH = require("../assets/discover/search.svg");
+const SEARCH = require("../../assets/discover/search.svg");
 
 // Search field with a search icon on the left.
 export default function SearchBar({ value, onChangeText }) {

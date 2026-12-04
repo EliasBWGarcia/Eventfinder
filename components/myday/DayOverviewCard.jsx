@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
 
-import { colors, fonts, fontSizes, spacing, radii } from "../constants/theme";
+import { colors, fonts, fontSizes, spacing, radii } from "../../constants/theme";
 
 // Summary of the selected day's plan, shown at the top of My day.
 export default function DayOverviewCard({ eyebrow, title, summary, description }) {

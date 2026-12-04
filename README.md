@@ -16,43 +16,54 @@ npx expo lint          # tjek koden
 ## Flow
 
 ```text
-index.js → App.js → navigation/AppNavigator.jsx → screens/ → components/
+index.js → App.js → navigation/AppNavigator.jsx → screens/ → components/<skærm>/
 ```
 
 - `index.js` starter appen.
 - `App.js` indlæser fonten Inter og sætter navigationen op.
-- `navigation/AppNavigator.jsx` definerer de tre faner i bunden (React Navigation).
-- Hver fane viser en skærm fra `screens/`, som er bygget af dele fra `components/`.
+- `navigation/AppNavigator.jsx` definerer de tre faner i bunden (React Navigation), tegnet af `navigation/TabBar.jsx`.
+- Hver fane viser en skærm fra `screens/`. Skærmen er bygget af komponenterne i mappen med samme navn under `components/`.
 
-## Skærme
+## Struktur
 
-| Skærm | Fane | Indhold |
-| --- | --- | --- |
-| `DiscoverScreen.jsx` | Map | Bynavn, søgefelt og kort over København |
-| `FavoritesScreen.jsx` | Saved | Gemte steder og lister, med søgning |
-| `MyDayScreen.jsx` | My day | Ugeoversigt og dagens plan. Tandhjulet åbner indstillinger |
-| `LoginScreen.jsx` | – | Login-design. Ikke koblet på navigationen endnu |
-| `WelcomeScreen.jsx` | – | Velkomst-design. Ikke koblet på navigationen endnu |
-
-## Mapper
-
-| Mappe | Indhold |
-| --- | --- |
-| `screens/` | Hele skærme (se ovenfor) |
-| `components/` | Genbrugelige dele af brugerfladen |
-| `navigation/` | `AppNavigator.jsx` med de tre faner |
-| `constants/` | Faste værdier: `theme.js` (farver, fonte, størrelser), `categories.js` og `map.js` |
-| `hooks/` | `useUserLocation.js`, som henter brugerens position til kortet |
-| `utils/` | Små hjælpefunktioner til datoer, søgning og tekstformatering |
-| `services/` | `firebase.js` med Firebase-opsætningen |
-| `assets/` | Ikoner og billeder |
-
-### Komponenter
-
-- **Fælles:** `TabBar` (fanerne i bunden), `EmptyState` (kort til tomme lister)
-- **Map:** `SearchBar`, `EventMap`
-- **Saved:** `CollectionCard`, `SavedPlaceRow`
-- **My day:** `WeekStrip`, `DayPlan`, `DayOverviewCard`, `PlanStop`, `SettingsSheet`, `SettingsRow`
+```text
+App.js                      Fonte + navigation
+navigation/
+  AppNavigator.jsx          De tre faner: Map, Saved, My day
+  TabBar.jsx                Fanebjælken i bunden
+screens/
+  DiscoverScreen.jsx        Map-fanen: bynavn, søgefelt og kort
+  FavoritesScreen.jsx       Saved-fanen: gemte steder og lister
+  MyDayScreen.jsx           My day-fanen: ugeoversigt og dagens plan
+  LoginScreen.jsx           Kun design, ikke koblet på navigationen endnu
+  WelcomeScreen.jsx         Kun design, ikke koblet på navigationen endnu
+components/
+  common/
+    EmptyState.jsx          Kort til tomme lister (Saved og My day)
+  discover/                 Bruges af DiscoverScreen
+    SearchBar.jsx           Søgefeltet
+    EventMap.jsx            Kortet med "find mig"-knap
+  favorites/                Bruges af FavoritesScreen
+    CollectionCard.jsx      Et kort for en liste
+    SavedPlaceRow.jsx       En række for et gemt sted
+  myday/                    Bruges af MyDayScreen
+    WeekStrip.jsx           Ugedagene øverst
+    DayPlan.jsx             Hele dagens plan
+    DayOverviewCard.jsx     Opsummeringskortet øverst i planen
+    PlanStop.jsx            Ét stop i planen
+    SettingsSheet.jsx       Indstillingspanelet (tandhjulet)
+    SettingsRow.jsx         En række i indstillingerne
+constants/
+  theme.js                  Farver, fonte, afstande og størrelser (al fælles styling)
+  categories.js             Kategorierne med ikon og farve
+  map.js                    Kortets startposition og zoom
+hooks/
+  useUserLocation.js        Brugerens position til kortet
+utils/                      Små hjælpefunktioner (datoer, søgning, tekst)
+services/
+  firebase.js               Firebase-opsætningen
+assets/                     Ikoner og billeder, opdelt efter skærm
+```
 
 ## Data
 
