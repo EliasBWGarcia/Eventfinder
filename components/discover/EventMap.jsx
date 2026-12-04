@@ -4,7 +4,7 @@ import MapView from "react-native-maps";
 import { Image } from "expo-image";
 
 import useUserLocation from "../../hooks/useUserLocation";
-import { CITY_REGION, USER_ZOOM, MAP_ANIMATION_MS } from "../../constants/map";
+import { CITY_REGION, USER_ZOOM, MAP_ANIMATION_MS, QUIET_MAP_STYLE } from "../../constants/map";
 import { colors, spacing, radii, iconSizes, sizes, shadows } from "../../constants/theme";
 
 const LOCATE = require("../../assets/discover/locate.svg");
@@ -36,6 +36,9 @@ export default function EventMap() {
         showsMyLocationButton={false}
         showsCompass={false}
         toolbarEnabled={false}
+        showsPointsOfInterests={false}
+        showsBuildings={false}
+        customMapStyle={QUIET_MAP_STYLE}
       />
 
       <Pressable

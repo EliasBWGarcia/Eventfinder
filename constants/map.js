@@ -18,3 +18,10 @@ export const USER_ZOOM = {
 };
 
 export const MAP_ANIMATION_MS = 500;
+
+// Hides shops, restaurants, bus stops etc. on Android (Google Maps),
+// so only our own markers stand out. iOS uses showsPointsOfInterests instead.
+export const QUIET_MAP_STYLE = [
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+];
