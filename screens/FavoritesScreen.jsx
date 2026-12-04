@@ -8,8 +8,7 @@ import SegmentedControl from "../components/SegmentedControl";
 import CollectionCard from "../components/CollectionCard";
 import SavedPlaceRow from "../components/SavedPlaceRow";
 import EmptyState from "../components/EmptyState";
-import LoadingIndicator from "../components/LoadingIndicator";
-import useFavorites from "../hooks/useFavorites";
+import { favorites, collections } from "../constants/mockData";
 import { categories, ALL_CATEGORIES } from "../constants/categories";
 import { filterEvents, formatPlaceCount } from "../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
@@ -17,7 +16,6 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../c
 // The user's saved places: search, filter by category, collections, and the full list.
 export default function FavoritesScreen() {
   const insets = useSafeAreaInsets();
-  const { favorites, collections, loading, error } = useFavorites();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL_CATEGORIES);
 
@@ -45,19 +43,42 @@ export default function FavoritesScreen() {
     );
   }
 
-  // Picks what to show below the filters: loading, an error, or the saved content.
-  function renderContent() {
-    if (loading) return <LoadingIndicator />;
-    if (error) {
-      return (
-        <EmptyState
-          title="Couldn't load your saved places"
-          message="Check your connection and try again."
-        />
-      );
-    }
-    return (
-      <>
+  return (
+    <View style={styles.screen}>
+      <StatusBar style="dark" />
+
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.titleRow}>
+          <Text style={styles.title} accessibilityRole="header">
+            Saved
+          </Text>
+          <View style={styles.countBadge}>
+            <Text style={styles.countText}>{formatPlaceCount(favorites.length)}</Text>
+          </View>
+        </View>
+        <Text style={styles.subtitle}>Good finds, kept for later.</Text>
+
+        <View style={styles.search}>
+          <Ionicons name="search-outline" size={iconSizes.md} color={colors.inkMuted} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search your saved places"
+            placeholderTextColor={colors.inkMuted}
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+            style={styles.searchInput}
+          />
+        </View>
+
+        <View style={styles.filters}>
+          <SegmentedControl options={categories} selected={category} onSelect={setCategory} />
+        </View>
+
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>Your collections</Text>
           <Pressable accessibilityRole="button" hitSlop={spacing.md} style={styles.link}>
@@ -84,49 +105,6 @@ export default function FavoritesScreen() {
           <Text style={styles.sortLabel}>Recently saved</Text>
         </View>
         {renderPlaces()}
-      </>
-    );
-  }
-
-  return (
-    <View style={styles.screen}>
-      <StatusBar style="dark" />
-
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl }]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.titleRow}>
-          <Text style={styles.title} accessibilityRole="header">
-            Saved
-          </Text>
-          {!loading && (
-            <View style={styles.countBadge}>
-              <Text style={styles.countText}>{formatPlaceCount(favorites.length)}</Text>
-            </View>
-          )}
-        </View>
-        <Text style={styles.subtitle}>Good finds, kept for later.</Text>
-
-        <View style={styles.search}>
-          <Ionicons name="search-outline" size={iconSizes.md} color={colors.inkMuted} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search your saved places"
-            placeholderTextColor={colors.inkMuted}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-            style={styles.searchInput}
-          />
-        </View>
-
-        <View style={styles.filters}>
-          <SegmentedControl options={categories} selected={category} onSelect={setCategory} />
-        </View>
-
-        {renderContent()}
       </ScrollView>
     </View>
   );

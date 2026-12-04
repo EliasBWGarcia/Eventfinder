@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import WeekStrip from "../components/WeekStrip";
 import DayPlan from "../components/DayPlan";
 import EmptyState from "../components/EmptyState";
-import LoadingIndicator from "../components/LoadingIndicator";
 import SettingsSheet from "../components/SettingsSheet";
-import usePlan from "../hooks/usePlan";
+import { plan as todaysPlan } from "../constants/mockData";
+import { isSameDay } from "../utils/dateUtils";
 import { colors, fonts, fontSizes, spacing, sizes, letterSpacing } from "../constants/theme";
 
 const SETTINGS_GEAR = require("../assets/myday/settings-gear.png");
@@ -19,7 +19,8 @@ export default function MyDayScreen() {
   const insets = useSafeAreaInsets();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [settingsVisible, setSettingsVisible] = useState(false);
-  const { plan, loading, error } = usePlan(selectedDate);
+  // The mock plan is for today; every other day is empty.
+  const plan = isSameDay(selectedDate, new Date()) ? todaysPlan : null;
 
   const planHeader = (
     <View style={styles.planHeader}>
@@ -29,29 +30,6 @@ export default function MyDayScreen() {
       </Pressable>
     </View>
   );
-
-  // Picks what to show below the week strip: loading, an error, the plan, or an empty day.
-  function renderContent() {
-    if (loading) return <LoadingIndicator />;
-    if (error) {
-      return (
-        <EmptyState
-          title="Couldn't load your plan"
-          message="Check your connection and try again."
-        />
-      );
-    }
-    if (plan) return <DayPlan plan={plan} header={planHeader} />;
-    return (
-      <>
-        {planHeader}
-        <EmptyState
-          title="Nothing planned yet"
-          message="Add places from the map or your saved list to plan this day."
-        />
-      </>
-    );
-  }
 
   return (
     <View style={styles.screen}>
@@ -82,7 +60,17 @@ export default function MyDayScreen() {
           <WeekStrip selectedDate={selectedDate} onSelect={setSelectedDate} />
         </View>
 
-        {renderContent()}
+        {plan ? (
+          <DayPlan plan={plan} header={planHeader} />
+        ) : (
+          <>
+            {planHeader}
+            <EmptyState
+              title="Nothing planned yet"
+              message="Add places from the map or your saved list to plan this day."
+            />
+          </>
+        )}
       </ScrollView>
 
       <SettingsSheet visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
