@@ -1,6 +1,4 @@
-// Design tokens from the Figma file "Eventfinder".
-// The Figma file defines no variables, so these are the values used in the design.
-// Components should only use these tokens, never hard-coded colors or sizes.
+// Colors, fonts and sizes from the Figma design. Use these instead of hard-coded values.
 
 export const colors = {
   background: "#fafaf5",
@@ -13,25 +11,25 @@ export const colors = {
   highlight: "#e9eed8", // active tab background
   white: "#ffffff",
 
-  // Palette used by the My day, Saved and Settings designs.
+  // Used by My day, Saved and Settings.
   canvas: "#f7f8f4", // screen background
   ink: "#202b28", // primary text
   inkMuted: "#52605a", // secondary text
   inkSoft: "#657563", // quiet helper text
   line: "#daddd8", // dividers
-  rowDivider: "#e4e7e2", // dividers between list rows
+  rowDivider: "#e4e7e2", // list row dividers
   sage: "#e9eedf", // day overview card
-  danger: "#a52825", // destructive actions such as Log out
-  overlay: "rgba(0, 0, 0, 0.35)", // dims the screen behind a sheet
-  fill: "#e9ece7", // search fields on light screens
+  danger: "#a52825", // Log out
+  overlay: "rgba(0, 0, 0, 0.35)", // behind the settings sheet
+  fill: "#e9ece7", // search fields
 
-  // Background tints behind category icons.
+  // Behind category icons.
   tintCoffee: "#f2e5d7",
   tintOutdoors: "#e5ebcf",
   tintCulture: "#ebe6f0",
 };
 
-// Inter, loaded in App.js with @expo-google-fonts/inter.
+// Inter, loaded in App.js.
 export const fonts = {
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",
@@ -90,7 +88,7 @@ export const iconSizes = {
 };
 
 export const sizes = {
-  touchTarget: 44, // Apple's minimum recommended touch target
+  touchTarget: 44, // minimum touch target
   inputHeight: 46,
   tabHeight: 39,
   activeTabMinWidth: 101,

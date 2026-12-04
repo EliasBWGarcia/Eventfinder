@@ -5,7 +5,6 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../.
 
 const SEARCH = require("../../assets/discover/search.svg");
 
-// Search field with a search icon on the left.
 export default function SearchBar({ value, onChangeText }) {
   return (
     <View style={styles.container}>

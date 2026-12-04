@@ -3,18 +3,17 @@ import { Image } from "expo-image";
 
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
-// Icon for each tab, and where its center sits as a fraction of the screen width
-// (measured on the 402pt-wide Figma frame).
+// Icon and horizontal position of each tab (from the 402pt-wide Figma frame).
 const TABS = {
   Map: { icon: require("../assets/discover/tab-map.svg"), center: 77.5 / 402 },
   Saved: { icon: require("../assets/discover/tab-saved.svg"), center: 195.5 / 402 },
   "My Day": { icon: require("../assets/discover/tab-myday.svg"), center: 316.5 / 402 },
 };
 
-// Custom bottom tab bar for React Navigation, styled like the Figma design.
+// Bottom tab bar from the Figma design.
 export default function TabBar({ state, descriptors, navigation, insets }) {
   const { width } = useWindowDimensions();
-  // Phones with a home indicator need extra space at the bottom.
+  // Extra space on phones with a home indicator.
   const paddingBottom = insets.bottom > 0 ? spacing.xxl : spacing.md;
 
   return (
@@ -28,7 +27,6 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
           const label = options.tabBarLabel ?? options.title ?? route.name;
           const focused = state.index === index;
 
-          // Same behavior as React Navigation's default tab bar.
           const onPress = () => {
             const event = navigation.emit({
               type: "tabPress",
@@ -41,7 +39,7 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
           };
 
           return (
-            // Zero-width anchor at the tab's center; the tab centers on it.
+            // Centers the tab on its position.
             <View key={route.key} style={[styles.anchor, { left: width * tab.center }]}>
               <Pressable
                 onPress={onPress}

@@ -5,11 +5,10 @@ import { Image } from "expo-image";
 import { getCategory } from "../../constants/categories";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
-// One saved place in the "All saved" list. `place` is
-// { id, title, category, location: { name }, collectionName }.
+// `place` is { id, title, category, location: { name }, collectionName }.
 export default function SavedPlaceRow({ place, showDivider = false }) {
   const category = getCategory(place.category);
-  // e.g. "Eat & drink · Torvehallerne".
+  // "Eat & drink · Torvehallerne".
   const info = [category.label, place.location?.name].filter(Boolean).join(" · ");
 
   return (
@@ -21,7 +20,6 @@ export default function SavedPlaceRow({ place, showDivider = false }) {
         <Image source={category.listIcon} style={styles.icon} />
       </View>
 
-      {/* The divider starts after the icon, like iOS lists. */}
       <View style={[styles.body, showDivider && styles.divider]}>
         <View style={styles.text}>
           <Text style={styles.name} numberOfLines={1}>

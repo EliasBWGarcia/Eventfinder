@@ -9,7 +9,7 @@ import { colors, fonts, fontSizes, spacing } from "../constants/theme";
 
 const CITY = "Copenhagen";
 
-// Map-first home screen: header with the city and search, and the map below.
+// Map tab.
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");

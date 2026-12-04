@@ -6,16 +6,14 @@ import { formatTime, formatDuration, minutesBetween } from "../../utils/dateUtil
 import { formatWalk } from "../../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
-// One stop in the day plan: time on the left, a card on the right, and the
-// walk to the next stop underneath. A thin line links it to the next stop.
-// `stop` is { id, note, event, walkToNext }, where `event` is
-// { title, category, startDate, endDate, location: { name } } and
-// `walkToNext` is { minutes, meters } (null on the last stop).
+// `stop` is { id, note, event, walkToNext }.
+// `event` is { title, category, startDate, endDate, location: { name } }.
+// `walkToNext` is { minutes, meters }, or null on the last stop.
 export default function PlanStop({ stop, highlighted = false }) {
   const { event, note, walkToNext } = stop;
   const category = getCategory(event.category);
 
-  // e.g. "Coffee first · 45 min". Leaves out whatever the stop doesn't have.
+  // "Coffee first · 45 min".
   const details = [
     note ?? event.location?.name,
     event.endDate && formatDuration(minutesBetween(event.startDate, event.endDate)),
@@ -58,7 +56,7 @@ const styles = StyleSheet.create({
   container: {
     paddingBottom: spacing.s,
   },
-  // Vertical line under the time, from the middle of this card down toward the next one.
+  // Line linking to the next stop.
   connector: {
     position: "absolute",
     left: sizes.timeColumn / 2 - spacing.s,

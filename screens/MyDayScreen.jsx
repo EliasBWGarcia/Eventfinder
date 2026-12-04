@@ -12,12 +12,12 @@ import { colors, fonts, fontSizes, spacing, sizes, letterSpacing } from "../cons
 
 const SETTINGS_GEAR = require("../assets/myday/settings-gear.png");
 
-// The user's plan for a day: pick a day, see the stops, and start the day.
+// My day tab.
 export default function MyDayScreen() {
   const insets = useSafeAreaInsets();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [settingsVisible, setSettingsVisible] = useState(false);
-  // No plan until the screen is connected to Firebase.
+  // TODO: load from Firebase.
   const plan = null;
 
   const planHeader = (
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   settingsGear: {
     width: sizes.settingsGear,
     height: sizes.settingsGear,
-    // The gear is mirrored in the Figma design.
+    // Mirrored in the design.
     transform: [{ scaleX: -1 }],
   },
   pressed: {

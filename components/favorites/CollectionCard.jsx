@@ -6,7 +6,6 @@ import { getCategory } from "../../constants/categories";
 import { formatPlaceCount } from "../../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
-// A saved collection (a list of places), tinted by its main category.
 // `collection` is { id, name, category, placeCount }.
 export default function CollectionCard({ collection, style }) {
   const category = getCategory(collection.category);

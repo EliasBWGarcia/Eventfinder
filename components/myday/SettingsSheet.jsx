@@ -17,21 +17,19 @@ import SettingsRow from "./SettingsRow";
 import appConfig from "../../app.json";
 import { colors, fonts, fontSizes, spacing, radii, sizes } from "../../constants/theme";
 
-// The sheet covers 341 of the 402pt-wide Figma frame.
+// Width from the Figma design.
 const SHEET_WIDTH_RATIO = 341 / 402;
 const ANIMATION_MS = 250;
-// Swiping right further than this share of the sheet, or faster than this speed, closes it.
+// How far or fast a swipe must be to close the sheet.
 const CLOSE_DISTANCE_RATIO = 0.3;
 const CLOSE_VELOCITY = 0.5;
 
-// Settings panel that slides in from the right over a dimmed background.
-// Close it with Done, by tapping the background, or by swiping it to the right.
-// The parent controls `visible`; the sheet animates out before calling onClose.
+// Slides in from the right. Closes with Done, a tap outside, or a swipe right.
 export default function SettingsSheet({ visible, onClose }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const sheetWidth = width * SHEET_WIDTH_RATIO;
-  // 0 = hidden, 1 = fully open. Drives both the slide and the background fade.
+  // 0 = hidden, 1 = open.
   const [progress] = useState(() => new Animated.Value(0));
   const [locationOn, setLocationOn] = useState(null);
 
@@ -47,18 +45,16 @@ export default function SettingsSheet({ visible, onClose }) {
     animateTo(0, onClose);
   }
 
-  // Check the permission each time the sheet opens, since the user may have
-  // changed it in the phone's Settings app in the meantime.
+  // Re-check the permission each time the sheet opens.
   async function handleShow() {
     animateTo(1);
     const { status } = await Location.getForegroundPermissionsAsync();
     setLocationOn(status === Location.PermissionStatus.GRANTED);
   }
 
-  // Location and notification permissions can only be changed in the phone's Settings app.
   const openPhoneSettings = () => Linking.openSettings();
 
-  // Only take over horizontal drags to the right, so taps on rows still work.
+  // Only react to drags to the right, so taps still work.
   const swipeToClose = PanResponder.create({
     onMoveShouldSetPanResponder: (_, { dx, dy }) => dx > spacing.sm && Math.abs(dx) > Math.abs(dy),
     onPanResponderMove: (_, { dx }) => {

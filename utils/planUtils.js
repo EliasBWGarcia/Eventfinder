@@ -1,8 +1,7 @@
 import { formatTime } from "./dateUtils";
 import { formatDistance } from "./eventUtils";
 
-// One line summing up a day plan, e.g. "3 stops  ·  12:00–16:00  ·  2.4 km on foot".
-// Worked out from the stops, so it always matches what the plan contains.
+// "3 stops  ·  12:00–16:00  ·  2.4 km on foot".
 export function summarizePlan(stops) {
   const first = stops[0].event;
   const last = stops[stops.length - 1].event;

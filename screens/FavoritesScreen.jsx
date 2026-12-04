@@ -10,17 +10,16 @@ import EmptyState from "../components/common/EmptyState";
 import { searchEvents, formatPlaceCount } from "../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
-// The user's saved places: search, collections, and the full list.
+// Saved tab.
 export default function FavoritesScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
-  // Empty until the screen is connected to Firebase.
+  // TODO: load from Firebase.
   const favorites = [];
   const collections = [];
 
   const visiblePlaces = searchEvents(favorites, query);
 
-  // Picks what to show in the "All saved" section.
   function renderPlaces() {
     if (favorites.length === 0) {
       return (
@@ -196,7 +195,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.md,
   },
-  // Two cards per row; flexGrow lets a lone last card fill the row.
+  // Two cards per row.
   collectionCard: {
     flexBasis: "40%",
     flexGrow: 1,

@@ -7,8 +7,7 @@ import { colors, fonts, fontSizes, spacing, radii, sizes } from "../../constants
 
 const OVERVIEW_EYEBROW = "YOUR COPENHAGEN, AT YOUR PACE";
 
-// A day's plan: summary card, the stops in order, and the Start my day button.
-// `plan` is { title, description, stops } (see PlanStop for a stop).
+// `plan` is { title, description, stops } (see PlanStop).
 export default function DayPlan({ plan, header }) {
   return (
     <View>
@@ -22,7 +21,7 @@ export default function DayPlan({ plan, header }) {
       {header}
 
       {plan.stops.map((stop, index) => (
-        // The first stop is highlighted as the next thing on the plan.
+        // Highlight the next stop.
         <PlanStop key={stop.id} stop={stop} highlighted={index === 0} />
       ))}
 

@@ -7,8 +7,7 @@ const CHEVRON = require("../../assets/myday/chevron.svg");
 const CHEVRON_WIDTH = 12;
 const CHEVRON_HEIGHT = 16;
 
-// One row in a settings list, iOS style: label on the left, an optional value
-// and a chevron on the right. `destructive` shows red text and no chevron (e.g. Log out).
+// `destructive` shows red text and no chevron (Log out).
 export default function SettingsRow({
   label,
   value,
@@ -63,7 +62,6 @@ const styles = StyleSheet.create({
     width: CHEVRON_WIDTH,
     height: CHEVRON_HEIGHT,
   },
-  // Inset divider, like iOS grouped lists.
   divider: {
     position: "absolute",
     left: spacing.lg,

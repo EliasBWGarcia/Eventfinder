@@ -9,13 +9,12 @@ import { colors, spacing, radii, iconSizes, sizes, shadows } from "../../constan
 
 const LOCATE = require("../../assets/discover/locate.svg");
 
-// Interactive map of Copenhagen. react-native-maps uses Apple Maps on iOS
-// and Google Maps on Android by default, and both work in Expo Go.
+// Map of Copenhagen (Apple Maps on iOS, Google Maps on Android).
 export default function EventMap() {
   const mapRef = useRef(null);
   const { location } = useUserLocation();
 
-  // Move the map to the user the first time their position arrives.
+  // Move to the user once their position is known.
   useEffect(() => {
     if (location) {
       mapRef.current?.animateToRegion({ ...location, ...USER_ZOOM }, MAP_ANIMATION_MS);
@@ -23,7 +22,6 @@ export default function EventMap() {
   }, [location]);
 
   function recenter() {
-    // Without location permission, fall back to central Copenhagen.
     const target = location ? { ...location, ...USER_ZOOM } : CITY_REGION;
     mapRef.current?.animateToRegion(target, MAP_ANIMATION_MS);
   }

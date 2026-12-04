@@ -18,7 +18,7 @@ export default function App() {
     Inter_700Bold,
   });
 
-  // Wait for Inter so text doesn't jump from the system font.
+  // Wait for the font before showing anything.
   if (!fontsLoaded) return null;
 
   return (

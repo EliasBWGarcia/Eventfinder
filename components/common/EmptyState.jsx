@@ -2,7 +2,6 @@ import { View, Text, StyleSheet } from "react-native";
 
 import { colors, fonts, fontSizes, spacing, radii } from "../../constants/theme";
 
-// Card shown when a list has nothing to show yet.
 export default function EmptyState({ title, message }) {
   return (
     <View style={styles.card}>

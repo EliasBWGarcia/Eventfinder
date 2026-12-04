@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import * as Location from "expo-location";
 
-// Gets the user's position once. Returns null if permission is denied or
-// location services are off, so the map can fall back to Copenhagen.
+// The user's position, or null if it isn't available.
 export default function useUserLocation() {
   const [location, setLocation] = useState(null);
 
   useEffect(() => {
-    // Avoids setting state if the screen closes before the position arrives.
+    // Ignore the result if the screen has closed.
     let active = true;
 
     async function loadLocation() {
@@ -23,7 +22,6 @@ export default function useUserLocation() {
           });
         }
       } catch (error) {
-        // For example when location services are turned off on the phone.
         console.warn("Could not get location:", error.message);
       }
     }

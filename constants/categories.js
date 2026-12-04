@@ -1,6 +1,6 @@
 import { colors } from "./theme";
 
-// Event categories. `id` matches the `category` field on events.
+// Event categories. `id` matches `event.category`.
 
 export const categories = [
   {
@@ -23,7 +23,7 @@ export const categories = [
   },
 ];
 
-// Used for events whose category the app doesn't know (the backend can send others).
+// Used for unknown categories.
 const FALLBACK_CATEGORY = {
   id: "other",
   label: "Event",

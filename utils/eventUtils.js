@@ -1,5 +1,4 @@
-// Keeps events that contain the search text in their title or place name.
-// Case is ignored.
+// Events whose title or place name contains the search text.
 export function searchEvents(events, query) {
   const search = query.trim().toLowerCase();
 
@@ -9,7 +8,7 @@ export function searchEvents(events, query) {
   });
 }
 
-// "600 m" below one kilometer, otherwise "1.8 km".
+// "600 m" or "1.8 km".
 export function formatDistance(meters) {
   if (meters < 1000) return `${meters} m`;
   return `${Math.round(meters / 100) / 10} km`;
