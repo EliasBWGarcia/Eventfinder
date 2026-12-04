@@ -1,14 +1,11 @@
-import { ALL_CATEGORIES } from "../constants/categories";
-
-// Keeps events that match the selected category and contain the search text
-// in their title or place name. Case is ignored.
-export function filterEvents(events, { category = ALL_CATEGORIES, query = "" }) {
+// Keeps events that contain the search text in their title or place name.
+// Case is ignored.
+export function searchEvents(events, query) {
   const search = query.trim().toLowerCase();
 
   return events.filter((event) => {
-    const matchesCategory = category === ALL_CATEGORIES || event.category === category;
     const text = `${event.title} ${event.location?.name ?? ""}`.toLowerCase();
-    return matchesCategory && text.includes(search);
+    return text.includes(search);
   });
 }
 

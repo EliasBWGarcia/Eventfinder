@@ -4,22 +4,19 @@ import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import SegmentedControl from "../components/SegmentedControl";
 import CollectionCard from "../components/CollectionCard";
 import SavedPlaceRow from "../components/SavedPlaceRow";
 import EmptyState from "../components/EmptyState";
 import { favorites, collections } from "../constants/mockData";
-import { categories, ALL_CATEGORIES } from "../constants/categories";
-import { filterEvents, formatPlaceCount } from "../utils/eventUtils";
+import { searchEvents, formatPlaceCount } from "../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
-// The user's saved places: search, filter by category, collections, and the full list.
+// The user's saved places: search, collections, and the full list.
 export default function FavoritesScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(ALL_CATEGORIES);
 
-  const visiblePlaces = filterEvents(favorites, { category, query });
+  const visiblePlaces = searchEvents(favorites, query);
 
   // Picks what to show in the "All saved" section.
   function renderPlaces() {
@@ -32,7 +29,7 @@ export default function FavoritesScreen() {
       );
     }
     if (visiblePlaces.length === 0) {
-      return <EmptyState title="No matches" message="Try another search or filter." />;
+      return <EmptyState title="No matches" message="Try another search." />;
     }
     return (
       <View style={styles.list}>
@@ -73,10 +70,6 @@ export default function FavoritesScreen() {
             clearButtonMode="while-editing"
             style={styles.searchInput}
           />
-        </View>
-
-        <View style={styles.filters}>
-          <SegmentedControl options={categories} selected={category} onSelect={setCategory} />
         </View>
 
         <View style={styles.sectionRow}>
@@ -163,9 +156,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: fontSizes.subhead,
     color: colors.ink,
-  },
-  filters: {
-    marginTop: spacing.lg,
   },
   sectionRow: {
     marginTop: spacing.xxl,
