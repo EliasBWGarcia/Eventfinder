@@ -8,16 +8,14 @@ export const colors = {
   text: "#213d34",
   textMuted: "#788077",
   highlight: "#e9eed8", // active tab background
-  white: "#ffffff",
 
-  // Used by My day, Saved and Settings.
+  // Used by Saved and Settings.
   canvas: "#f7f8f4", // screen background
   ink: "#202b28", // primary text
   inkMuted: "#52605a", // secondary text
   inkSoft: "#657563", // quiet helper text
   line: "#daddd8", // dividers
   rowDivider: "#e4e7e2", // list row dividers
-  sage: "#e9eedf", // day overview card
   danger: "#a52825", // Log out
   overlay: "rgba(0, 0, 0, 0.35)", // behind the settings sheet
   fill: "#e9ece7", // search fields
@@ -38,10 +36,7 @@ export const fonts = {
 
 export const fontSizes = {
   xs: 9,
-  sm: 10,
-  md: 11,
   base: 12,
-  lg: 19,
   xl: 29,
   body: 13,
   subhead: 15,
@@ -49,17 +44,11 @@ export const fontSizes = {
   callout: 16,
   headline: 17,
   title3: 20,
-  title2: 24,
   title1: 28,
   largeTitle: 34,
 };
 
-export const letterSpacing = {
-  tight: -0.7, // large titles
-};
-
 export const spacing = {
-  xxs: 2,
   xs: 4,
   s: 6,
   sm: 8,
@@ -95,14 +84,9 @@ export const sizes = {
   listRow: 44,
   button: 48,
   categoryIcon: 48,
-  dayWidth: 50,
-  dayHeight: 76,
-  selectedDay: 36,
   settingsGear: 36,
-  stopCard: 80,
   searchHeight: 40,
   savedRow: 88,
-  timeColumn: 52,
 };
 
 export const shadows = {

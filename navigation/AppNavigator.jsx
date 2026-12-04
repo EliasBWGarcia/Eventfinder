@@ -3,7 +3,6 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import DiscoverScreen from "../screens/DiscoverScreen";
 import FavoritesScreen from "../screens/FavoritesScreen";
-import MyDayScreen from "../screens/MyDayScreen";
 import TabBar from "./TabBar";
 
 const Tab = createBottomTabNavigator();
@@ -16,11 +15,6 @@ export default function AppNavigator() {
     >
       <Tab.Screen name="Map" component={DiscoverScreen} />
       <Tab.Screen name="Saved" component={FavoritesScreen} />
-      <Tab.Screen
-        name="My Day"
-        component={MyDayScreen}
-        options={{ tabBarLabel: "My day" }}
-      />
     </Tab.Navigator>
   );
 }

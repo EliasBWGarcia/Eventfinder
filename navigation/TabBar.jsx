@@ -3,11 +3,11 @@ import { Image } from "expo-image";
 
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
-// Icon and horizontal position of each tab (from the 402pt-wide Figma frame).
+// Icon and horizontal position of each tab, as a share of the screen width.
+// The keys must match the screen names in AppNavigator.jsx.
 const TABS = {
-  Map: { icon: require("../assets/discover/tab-map.svg"), center: 77.5 / 402 },
-  Saved: { icon: require("../assets/discover/tab-saved.svg"), center: 195.5 / 402 },
-  "My Day": { icon: require("../assets/discover/tab-myday.svg"), center: 316.5 / 402 },
+  Map: { icon: require("../assets/tabs/tab-map.svg"), center: 1 / 4 },
+  Saved: { icon: require("../assets/tabs/tab-saved.svg"), center: 3 / 4 },
 };
 
 // Bottom tab bar from the Figma design.

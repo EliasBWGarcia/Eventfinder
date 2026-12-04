@@ -1,18 +1,22 @@
 import { useState } from "react";
-import { View, Text, TextInput, ScrollView, StyleSheet } from "react-native";
+import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
-import EmptyState from "../components/common/EmptyState";
-import { formatPlaceCount } from "../utils/formatUtils";
+import EmptyState from "../components/favorites/EmptyState";
+import SettingsSheet from "../components/settings/SettingsSheet";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
+
+const SETTINGS_GEAR = require("../assets/settings/settings-gear.png");
 
 // Saved tab.
 export default function FavoritesScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
+  const [settingsVisible, setSettingsVisible] = useState(false);
   // TODO: load from Firebase.
   const favorites = [];
 
@@ -29,9 +33,14 @@ export default function FavoritesScreen() {
           <Text style={styles.title} accessibilityRole="header">
             Saved
           </Text>
-          <View style={styles.countBadge}>
-            <Text style={styles.countText}>{formatPlaceCount(favorites.length)}</Text>
-          </View>
+          <Pressable
+            onPress={() => setSettingsVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
+            style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
+          >
+            <Image source={SETTINGS_GEAR} style={styles.settingsGear} />
+          </Pressable>
         </View>
         <Text style={styles.subtitle}>Good finds, kept for later.</Text>
 
@@ -65,6 +74,8 @@ export default function FavoritesScreen() {
           </View>
         )}
       </ScrollView>
+
+      <SettingsSheet visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
     </View>
   );
 }
@@ -88,16 +99,20 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.largeTitle,
     color: colors.ink,
   },
-  countBadge: {
-    backgroundColor: colors.fill,
-    borderRadius: radii.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.s,
+  settingsButton: {
+    width: sizes.touchTarget,
+    height: sizes.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  countText: {
-    fontFamily: fonts.medium,
-    fontSize: fontSizes.base,
-    color: colors.inkMuted,
+  settingsGear: {
+    width: sizes.settingsGear,
+    height: sizes.settingsGear,
+    // Mirrored in the design.
+    transform: [{ scaleX: -1 }],
+  },
+  pressed: {
+    opacity: 0.7,
   },
   subtitle: {
     marginTop: spacing.xs,

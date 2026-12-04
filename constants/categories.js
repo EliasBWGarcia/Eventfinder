@@ -6,21 +6,21 @@ const categories = [
   {
     id: "food_drink",
     label: "Eat & drink",
-    listIcon: require("../assets/myday/stop-coffee.svg"),
+    listIcon: require("../assets/categories/stop-coffee.svg"),
     tint: colors.tintCoffee,
     billetto: ["food_drink"],
   },
   {
     id: "culture",
     label: "Culture",
-    listIcon: require("../assets/myday/stop-art.svg"),
+    listIcon: require("../assets/categories/stop-art.svg"),
     tint: colors.tintCulture,
     billetto: ["music", "performing_arts", "film_media", "community"],
   },
   {
     id: "outdoors",
     label: "Outdoors",
-    listIcon: require("../assets/myday/stop-leaf.svg"),
+    listIcon: require("../assets/categories/stop-leaf.svg"),
     tint: colors.tintOutdoors,
     billetto: ["travel"],
   },
@@ -30,7 +30,7 @@ const categories = [
 const FALLBACK_CATEGORY = {
   id: "other",
   label: "Event",
-  listIcon: require("../assets/myday/stop-art.svg"),
+  listIcon: require("../assets/categories/stop-art.svg"),
   tint: colors.highlight,
 };
 

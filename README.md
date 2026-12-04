@@ -21,45 +21,42 @@ index.js → App.js → navigation/AppNavigator.jsx → screens/ → components/
 
 - `index.js` starter appen.
 - `App.js` indlæser fonten Inter og sætter navigationen op.
-- `navigation/AppNavigator.jsx` definerer de tre faner i bunden (React Navigation), tegnet af `navigation/TabBar.jsx`.
+- `navigation/AppNavigator.jsx` definerer de to faner i bunden (React Navigation), tegnet af `navigation/TabBar.jsx`.
 - Hver fane viser en skærm fra `screens/`. Skærmen er bygget af komponenterne i mappen med samme navn under `components/`.
+- Tandhjulet øverst til højre på Saved åbner indstillingerne (`components/settings/`).
 
 ## Struktur
 
 ```text
 App.js                      Fonte + navigation
 navigation/
-  AppNavigator.jsx          De tre faner: Map, Saved, My day
+  AppNavigator.jsx          De to faner: Map og Saved
   TabBar.jsx                Fanebjælken i bunden
 screens/
   DiscoverScreen.jsx        Map-fanen: bynavn, søgefelt og kort
-  FavoritesScreen.jsx       Saved-fanen: søgefelt og listen over gemte steder
-  MyDayScreen.jsx           My day-fanen: ugeoversigt og dagens plan
+  FavoritesScreen.jsx       Saved-fanen: indstillinger, søgefelt og listen over gemte steder
   LoginScreen.jsx           Kun design, ikke koblet på navigationen endnu
   WelcomeScreen.jsx         Kun design, ikke koblet på navigationen endnu
 components/
-  common/
-    EmptyState.jsx          Kort til tomme lister (Saved og My day)
   discover/                 Bruges af DiscoverScreen
     SearchBar.jsx           Søgefeltet
     EventMap.jsx            Kortet, brugerens position og "find mig"-knap
   favorites/                Bruges af FavoritesScreen
     SavedPlaceRow.jsx       En række for et gemt sted
-  myday/                    Bruges af MyDayScreen
-    WeekStrip.jsx           Ugedagene øverst
-    DayPlan.jsx             Hele dagens plan med opsummeringskort
-    PlanStop.jsx            Ét stop i planen
-    SettingsSheet.jsx       Indstillingspanelet (tandhjulet)
+    EmptyState.jsx          Kortet, der vises, når listen er tom
+  settings/                 Indstillingspanelet, åbnes fra Saved
+    SettingsSheet.jsx       Panelet, der glider ind fra højre
     SettingsRow.jsx         En række i indstillingerne
 constants/
   theme.js                  Farver, fonte, afstande og størrelser (al fælles styling)
-  categories.js             Kategorierne med ikon og farve
-utils/
-  dateUtils.js              Datoer og klokkeslæt
-  formatUtils.js            Afstande og antal
+  categories.js             Appens kategorier og hvilke Billetto-kategorier de dækker
 services/
   firebase.js               Firebase-opsætningen
-assets/                     Ikoner og billeder, opdelt efter skærm
+assets/
+  tabs/                     Ikoner til fanebjælken
+  discover/                 Ikoner til Map-fanen
+  categories/               Kategori-ikoner
+  settings/                 Tandhjul og pil til indstillinger
 ```
 
 ## Data
@@ -67,10 +64,9 @@ assets/                     Ikoner og billeder, opdelt efter skærm
 Der er ingen data endnu. Skærmene har tomme pladsholdere, som skal erstattes med data fra Firebase:
 
 - `FavoritesScreen`: `favorites` er en tom liste.
-- `MyDayScreen`: `plan` er `null`.
 - `DiscoverScreen`: kortet viser ingen events.
 
-Komponenterne til at vise data (fx `SavedPlaceRow` og `DayPlan`) er bevaret, og kommentaren øverst i hver fil beskriver, hvilket dataformat de forventer.
+Kommentaren øverst i `SavedPlaceRow.jsx` beskriver, hvilket dataformat en række forventer. `category` er Billettos kategori, og `constants/categories.js` bestemmer, hvilket ikon og hvilken farve den får.
 
 ## Firebase
 

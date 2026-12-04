@@ -26,7 +26,7 @@ Run lint before declaring any task done. The project is plain JavaScript — do 
 
 - Use **React Navigation** for all navigation. Do not migrate to Expo Router.
 - The navigator is defined in `navigation/AppNavigator.jsx` (bottom tabs) and mounted in `App.js`. Screens live in `screens/`.
-- To add a screen, create it in `screens/` and register it in `navigation/AppNavigator.jsx`.
+- To add a screen, create it in `screens/` and register it in `navigation/AppNavigator.jsx`. A new tab also needs an entry in `TABS` in `navigation/TabBar.jsx` (same name as the screen).
 - Docs: https://reactnavigation.org/docs/getting-started
 
 ## Building with EAS

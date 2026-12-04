@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 
 import { colors, fonts, fontSizes, spacing, sizes } from "../../constants/theme";
 
-const CHEVRON = require("../../assets/myday/chevron.svg");
+const CHEVRON = require("../../assets/settings/chevron.svg");
 const CHEVRON_WIDTH = 12;
 const CHEVRON_HEIGHT = 16;
 
