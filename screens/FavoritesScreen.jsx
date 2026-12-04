@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
 import EmptyState from "../components/common/EmptyState";
-import { searchEvents, formatPlaceCount } from "../utils/eventUtils";
+import { formatPlaceCount } from "../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
 
 // Saved tab.
@@ -15,29 +15,6 @@ export default function FavoritesScreen() {
   const [query, setQuery] = useState("");
   // TODO: load from Firebase.
   const favorites = [];
-
-  const visiblePlaces = searchEvents(favorites, query);
-
-  function renderPlaces() {
-    if (favorites.length === 0) {
-      return (
-        <EmptyState
-          title="No saved places yet"
-          message="Tap the bookmark on a place to keep it here for later."
-        />
-      );
-    }
-    if (visiblePlaces.length === 0) {
-      return <EmptyState title="No matches" message="Try another search." />;
-    }
-    return (
-      <View style={styles.list}>
-        {visiblePlaces.map((place, index) => (
-          <SavedPlaceRow key={place.id} place={place} showDivider={index > 0} />
-        ))}
-      </View>
-    );
-  }
 
   return (
     <View style={styles.screen}>
@@ -75,7 +52,18 @@ export default function FavoritesScreen() {
           <Text style={styles.sectionTitle}>All saved</Text>
           <Text style={styles.sortLabel}>Recently saved</Text>
         </View>
-        {renderPlaces()}
+        {favorites.length === 0 ? (
+          <EmptyState
+            title="No saved places yet"
+            message="Tap the bookmark on a place to keep it here for later."
+          />
+        ) : (
+          <View style={styles.list}>
+            {favorites.map((place, index) => (
+              <SavedPlaceRow key={place.id} place={place} showDivider={index > 0} />
+            ))}
+          </View>
+        )}
       </ScrollView>
     </View>
   );

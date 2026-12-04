@@ -33,7 +33,7 @@ navigation/
   TabBar.jsx                Fanebjælken i bunden
 screens/
   DiscoverScreen.jsx        Map-fanen: bynavn, søgefelt og kort
-  FavoritesScreen.jsx       Saved-fanen: søgning og listen over gemte steder
+  FavoritesScreen.jsx       Saved-fanen: søgefelt og listen over gemte steder
   MyDayScreen.jsx           My day-fanen: ugeoversigt og dagens plan
   LoginScreen.jsx           Kun design, ikke koblet på navigationen endnu
   WelcomeScreen.jsx         Kun design, ikke koblet på navigationen endnu
@@ -56,7 +56,7 @@ constants/
   categories.js             Kategorierne med ikon og farve
 utils/
   dateUtils.js              Datoer og klokkeslæt
-  eventUtils.js             Søgning, afstande og antal
+  eventUtils.js             Afstande og antal
 services/
   firebase.js               Firebase-opsætningen
 assets/                     Ikoner og billeder, opdelt efter skærm

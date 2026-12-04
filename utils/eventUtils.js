@@ -1,13 +1,3 @@
-// Events whose title or place name contains the search text.
-export function searchEvents(events, query) {
-  const search = query.trim().toLowerCase();
-
-  return events.filter((event) => {
-    const text = `${event.title} ${event.location?.name ?? ""}`.toLowerCase();
-    return text.includes(search);
-  });
-}
-
 // "600 m" or "1.8 km".
 export function formatDistance(meters) {
   if (meters < 1000) return `${meters} m`;
