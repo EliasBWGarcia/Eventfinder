@@ -33,7 +33,7 @@ navigation/
   TabBar.jsx                Fanebjælken i bunden
 screens/
   DiscoverScreen.jsx        Map-fanen: bynavn, søgefelt og kort
-  FavoritesScreen.jsx       Saved-fanen: gemte steder og lister
+  FavoritesScreen.jsx       Saved-fanen: søgning og listen over gemte steder
   MyDayScreen.jsx           My day-fanen: ugeoversigt og dagens plan
   LoginScreen.jsx           Kun design, ikke koblet på navigationen endnu
   WelcomeScreen.jsx         Kun design, ikke koblet på navigationen endnu
@@ -44,7 +44,6 @@ components/
     SearchBar.jsx           Søgefeltet
     EventMap.jsx            Kortet med "find mig"-knap
   favorites/                Bruges af FavoritesScreen
-    CollectionCard.jsx      Et kort for en liste
     SavedPlaceRow.jsx       En række for et gemt sted
   myday/                    Bruges af MyDayScreen
     WeekStrip.jsx           Ugedagene øverst
@@ -69,11 +68,11 @@ assets/                     Ikoner og billeder, opdelt efter skærm
 
 Der er ingen data endnu. Skærmene har tomme pladsholdere, som skal erstattes med data fra Firebase:
 
-- `FavoritesScreen`: `favorites` og `collections` er tomme lister.
+- `FavoritesScreen`: `favorites` er en tom liste.
 - `MyDayScreen`: `plan` er `null`.
 - `DiscoverScreen`: kortet viser ingen events.
 
-Komponenterne til at vise data (fx `SavedPlaceRow`, `CollectionCard` og `DayPlan`) er bevaret, og kommentaren øverst i hver fil beskriver, hvilket dataformat de forventer.
+Komponenterne til at vise data (fx `SavedPlaceRow` og `DayPlan`) er bevaret, og kommentaren øverst i hver fil beskriver, hvilket dataformat de forventer.
 
 ## Firebase
 

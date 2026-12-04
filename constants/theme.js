@@ -5,7 +5,6 @@ export const colors = {
   surface: "#ffffff",
   border: "#e6e8de",
   primary: "#245c85",
-  accent: "#b66d00",
   text: "#213d34",
   textMuted: "#788077",
   highlight: "#e9eed8", // active tab background
@@ -73,7 +72,6 @@ export const spacing = {
 
 export const radii = {
   s: 10,
-  m: 12,
   md: 15,
   lg: 14,
   xl: 16,
@@ -103,8 +101,6 @@ export const sizes = {
   settingsGear: 36,
   stopCard: 80,
   searchHeight: 40,
-  collectionCard: 124,
-  collectionIcon: 33,
   savedRow: 88,
   timeColumn: 52,
 };

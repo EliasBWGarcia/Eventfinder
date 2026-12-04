@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from "react-native";
+import { View, Text, TextInput, ScrollView, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import CollectionCard from "../components/favorites/CollectionCard";
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
 import EmptyState from "../components/common/EmptyState";
 import { searchEvents, formatPlaceCount } from "../utils/eventUtils";
@@ -16,7 +15,6 @@ export default function FavoritesScreen() {
   const [query, setQuery] = useState("");
   // TODO: load from Firebase.
   const favorites = [];
-  const collections = [];
 
   const visiblePlaces = searchEvents(favorites, query);
 
@@ -72,27 +70,6 @@ export default function FavoritesScreen() {
             style={styles.searchInput}
           />
         </View>
-
-        <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>Your collections</Text>
-          <Pressable accessibilityRole="button" hitSlop={spacing.md} style={styles.link}>
-            <Ionicons name="add" size={iconSizes.sm} color={colors.accent} />
-            <Text style={styles.linkText}>New list</Text>
-          </Pressable>
-        </View>
-        {collections.length === 0 ? (
-          <Text style={styles.hint}>Group places into lists, like “Coffee first”.</Text>
-        ) : (
-          <View style={styles.collections}>
-            {collections.map((collection) => (
-              <CollectionCard
-                key={collection.id}
-                collection={collection}
-                style={styles.collectionCard}
-              />
-            ))}
-          </View>
-        )}
 
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>All saved</Text>
@@ -170,35 +147,10 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.title3,
     color: colors.ink,
   },
-  link: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.s,
-  },
-  linkText: {
-    fontFamily: fonts.medium,
-    fontSize: fontSizes.body,
-    color: colors.primary,
-  },
-  hint: {
-    fontFamily: fonts.regular,
-    fontSize: fontSizes.body,
-    color: colors.inkMuted,
-  },
   sortLabel: {
     fontFamily: fonts.medium,
     fontSize: fontSizes.body,
     color: colors.inkMuted,
-  },
-  collections: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.md,
-  },
-  // Two cards per row.
-  collectionCard: {
-    flexBasis: "40%",
-    flexGrow: 1,
   },
   list: {
     backgroundColor: colors.surface,

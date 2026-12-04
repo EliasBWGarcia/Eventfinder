@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { getCategory } from "../../constants/categories";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
-// `place` is { id, title, category, location: { name }, collectionName }.
+// `place` is { id, title, category, location: { name } }.
 export default function SavedPlaceRow({ place, showDivider = false }) {
   const category = getCategory(place.category);
   // "Eat & drink · Torvehallerne".
@@ -28,7 +28,6 @@ export default function SavedPlaceRow({ place, showDivider = false }) {
           <Text style={styles.info} numberOfLines={1}>
             {info}
           </Text>
-          {place.collectionName && <Text style={styles.collection}>{place.collectionName}</Text>}
         </View>
         <Ionicons name="bookmark" size={iconSizes.sm} color={colors.text} />
       </View>
@@ -80,11 +79,6 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
     fontFamily: fonts.regular,
     fontSize: fontSizes.body,
-    color: colors.inkMuted,
-  },
-  collection: {
-    fontFamily: fonts.regular,
-    fontSize: fontSizes.base,
     color: colors.inkMuted,
   },
 });
