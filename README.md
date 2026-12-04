@@ -42,23 +42,21 @@ components/
     EmptyState.jsx          Kort til tomme lister (Saved og My day)
   discover/                 Bruges af DiscoverScreen
     SearchBar.jsx           Søgefeltet
-    EventMap.jsx            Kortet med "find mig"-knap
+    EventMap.jsx            Kortet, brugerens position og "find mig"-knap
   favorites/                Bruges af FavoritesScreen
     SavedPlaceRow.jsx       En række for et gemt sted
   myday/                    Bruges af MyDayScreen
     WeekStrip.jsx           Ugedagene øverst
-    DayPlan.jsx             Hele dagens plan
-    DayOverviewCard.jsx     Opsummeringskortet øverst i planen
+    DayPlan.jsx             Hele dagens plan med opsummeringskort
     PlanStop.jsx            Ét stop i planen
     SettingsSheet.jsx       Indstillingspanelet (tandhjulet)
     SettingsRow.jsx         En række i indstillingerne
 constants/
   theme.js                  Farver, fonte, afstande og størrelser (al fælles styling)
   categories.js             Kategorierne med ikon og farve
-  map.js                    Kortets startposition og zoom
-hooks/
-  useUserLocation.js        Brugerens position til kortet
-utils/                      Små hjælpefunktioner (datoer, søgning, tekst)
+utils/
+  dateUtils.js              Datoer og klokkeslæt
+  eventUtils.js             Søgning, afstande og antal
 services/
   firebase.js               Firebase-opsætningen
 assets/                     Ikoner og billeder, opdelt efter skærm

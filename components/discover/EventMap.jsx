@@ -1,29 +1,80 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import MapView from "react-native-maps";
 import { Image } from "expo-image";
+import * as Location from "expo-location";
 
-import useUserLocation from "../../hooks/useUserLocation";
-import { CITY_REGION, USER_ZOOM, MAP_ANIMATION_MS, QUIET_MAP_STYLE } from "../../constants/map";
 import { colors, spacing, radii, iconSizes, sizes, shadows } from "../../constants/theme";
 
 const LOCATE = require("../../assets/discover/locate.svg");
 
+// Central Copenhagen. Also used when location is denied.
+const CITY_REGION = {
+  latitude: 55.6761,
+  longitude: 12.5683,
+  latitudeDelta: 0.04,
+  longitudeDelta: 0.04,
+};
+
+// Closer zoom when centering on the user.
+const USER_ZOOM = {
+  latitudeDelta: 0.012,
+  longitudeDelta: 0.012,
+};
+
+const ANIMATION_MS = 500;
+
+// Hides shops, restaurants, bus stops etc. on Android (Google Maps),
+// so only our own markers stand out. iOS uses showsPointsOfInterests instead.
+const QUIET_MAP_STYLE = [
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+];
+
 // Map of Copenhagen (Apple Maps on iOS, Google Maps on Android).
 export default function EventMap() {
   const mapRef = useRef(null);
-  const { location } = useUserLocation();
+  // The user's position, or null if it isn't available.
+  const [location, setLocation] = useState(null);
+
+  // Ask for the user's position once.
+  useEffect(() => {
+    // Ignore the result if the screen has closed.
+    let active = true;
+
+    async function loadLocation() {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== Location.PermissionStatus.GRANTED) return;
+
+        const position = await Location.getCurrentPositionAsync({});
+        if (active) {
+          setLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+        }
+      } catch (error) {
+        console.warn("Could not get location:", error.message);
+      }
+    }
+
+    loadLocation();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Move to the user once their position is known.
   useEffect(() => {
     if (location) {
-      mapRef.current?.animateToRegion({ ...location, ...USER_ZOOM }, MAP_ANIMATION_MS);
+      mapRef.current?.animateToRegion({ ...location, ...USER_ZOOM }, ANIMATION_MS);
     }
   }, [location]);
 
   function recenter() {
     const target = location ? { ...location, ...USER_ZOOM } : CITY_REGION;
-    mapRef.current?.animateToRegion(target, MAP_ANIMATION_MS);
+    mapRef.current?.animateToRegion(target, ANIMATION_MS);
   }
 
   return (
