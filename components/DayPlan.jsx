@@ -9,7 +9,7 @@ const OVERVIEW_EYEBROW = "YOUR COPENHAGEN, AT YOUR PACE";
 
 // A day's plan: summary card, the stops in order, and the Start my day button.
 // `plan` is { title, description, stops } (see constants/mockData.js).
-export default function DayPlan({ plan, header, onStart }) {
+export default function DayPlan({ plan, header }) {
   return (
     <View>
       <DayOverviewCard
@@ -28,7 +28,6 @@ export default function DayPlan({ plan, header, onStart }) {
 
       <Text style={styles.ready}>Ready when you are.</Text>
       <Pressable
-        onPress={onStart}
         accessibilityRole="button"
         style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}
       >

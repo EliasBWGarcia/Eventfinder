@@ -1,6 +1,6 @@
 // Central Copenhagen (City Hall Square). Used as the starting point, and as the
 // fallback when the user denies location permission.
-export const COPENHAGEN_CENTER = {
+const COPENHAGEN_CENTER = {
   latitude: 55.6761,
   longitude: 12.5683,
 };

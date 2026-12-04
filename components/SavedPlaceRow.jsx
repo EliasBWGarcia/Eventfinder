@@ -7,14 +7,13 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../c
 
 // One saved place in the "All saved" list. `place` is an event plus an
 // optional `collectionName` (see constants/mockData.js).
-export default function SavedPlaceRow({ place, showDivider = false, onPress }) {
+export default function SavedPlaceRow({ place, showDivider = false }) {
   const category = getCategory(place.category);
   // e.g. "Eat & drink · Torvehallerne".
   const info = [category.label, place.location?.name].filter(Boolean).join(" · ");
 
   return (
     <Pressable
-      onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >

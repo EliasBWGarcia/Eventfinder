@@ -8,12 +8,11 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../c
 
 // A saved collection (a list of places), tinted by its main category.
 // `collection` is { id, name, category, placeCount }.
-export default function CollectionCard({ collection, onPress, style }) {
+export default function CollectionCard({ collection, style }) {
   const category = getCategory(collection.category);
 
   return (
     <Pressable
-      onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => [
         styles.card,

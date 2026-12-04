@@ -11,7 +11,6 @@ export const colors = {
   text: "#213d34",
   textMuted: "#788077",
   highlight: "#e9eed8", // active tab background
-  track: "#dee3d5", // unselected part of the time slider
   white: "#ffffff",
 
   // Palette used by the My day, Saved and Settings designs.
@@ -24,7 +23,7 @@ export const colors = {
   sage: "#e9eedf", // day overview card
   danger: "#a52825", // destructive actions such as Log out
   overlay: "rgba(0, 0, 0, 0.35)", // dims the screen behind a sheet
-  fill: "#e9ece7", // search fields and segmented controls on light screens
+  fill: "#e9ece7", // search fields on light screens
 
   // Background tints behind category icons.
   tintCoffee: "#f2e5d7",
@@ -75,8 +74,6 @@ export const spacing = {
 };
 
 export const radii = {
-  sm: 2,
-  xs: 8,
   s: 10,
   m: 12,
   md: 15,
@@ -90,12 +87,10 @@ export const iconSizes = {
   sm: 16,
   md: 20,
   lg: 22,
-  xl: 23,
 };
 
 export const sizes = {
   touchTarget: 44, // Apple's minimum recommended touch target
-  chipHeight: 34,
   inputHeight: 46,
   tabHeight: 39,
   activeTabMinWidth: 101,
@@ -110,7 +105,6 @@ export const sizes = {
   settingsGear: 36,
   stopCard: 80,
   searchHeight: 40,
-  segmentHeight: 32,
   collectionCard: 124,
   collectionIcon: 33,
   savedRow: 88,
