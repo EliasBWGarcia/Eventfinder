@@ -1,1 +1,0 @@
-// Copenhagen Libraries integration placeholder.

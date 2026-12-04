@@ -1,1 +1,0 @@
-// Event API service placeholder.

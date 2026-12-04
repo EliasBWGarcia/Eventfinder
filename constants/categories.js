@@ -1,7 +1,6 @@
 import { colors } from "./theme";
 
-// Event categories. `id` matches the `category` field on events from the backend
-// (see functions/src/utils/normalizeEvents.js).
+// Event categories. `id` matches the `category` field on events.
 
 export const ALL_CATEGORIES = "all";
 
