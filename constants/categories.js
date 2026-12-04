@@ -1,29 +1,32 @@
 import { colors } from "./theme";
 
-// Event categories. `id` matches `event.category`.
-
-export const categories = [
+// The app's categories. `billetto` lists the Billetto categories
+// (`event.categorization.category`) that are shown with each one.
+const categories = [
   {
     id: "food_drink",
     label: "Eat & drink",
     listIcon: require("../assets/myday/stop-coffee.svg"),
     tint: colors.tintCoffee,
+    billetto: ["food_drink"],
   },
   {
     id: "culture",
     label: "Culture",
     listIcon: require("../assets/myday/stop-art.svg"),
     tint: colors.tintCulture,
+    billetto: ["music", "performing_arts", "film_media", "community"],
   },
   {
     id: "outdoors",
     label: "Outdoors",
     listIcon: require("../assets/myday/stop-leaf.svg"),
     tint: colors.tintOutdoors,
+    billetto: ["travel"],
   },
 ];
 
-// Used for unknown categories.
+// Used for all other Billetto categories.
 const FALLBACK_CATEGORY = {
   id: "other",
   label: "Event",
@@ -31,6 +34,10 @@ const FALLBACK_CATEGORY = {
   tint: colors.highlight,
 };
 
-export function getCategory(id) {
-  return categories.find((category) => category.id === id) ?? FALLBACK_CATEGORY;
+// Takes a Billetto category, e.g. "music", and returns the app category.
+export function getCategory(billettoCategory) {
+  return (
+    categories.find((category) => category.billetto.includes(billettoCategory)) ??
+    FALLBACK_CATEGORY
+  );
 }

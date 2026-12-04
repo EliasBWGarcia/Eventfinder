@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { getCategory } from "../../constants/categories";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
-// `place` is { id, title, category, location: { name } }.
+// `place` is { id, title, category, location: { name } }, where `category` is Billetto's.
 export default function SavedPlaceRow({ place, showDivider = false }) {
   const category = getCategory(place.category);
   // "Eat & drink · Torvehallerne".

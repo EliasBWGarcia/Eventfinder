@@ -7,7 +7,7 @@ import { formatWalk } from "../../utils/eventUtils";
 import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
 
 // `stop` is { id, note, event, walkToNext }.
-// `event` is { title, category, startDate, endDate, location: { name } }.
+// `event` is { title, category, startDate, endDate, location: { name } }, where `category` is Billetto's.
 // `walkToNext` is { minutes, meters }, or null on the last stop.
 export default function PlanStop({ stop, highlighted = false }) {
   const { event, note, walkToNext } = stop;
