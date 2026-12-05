@@ -7,6 +7,8 @@ import {
   Image,
   StyleSheet,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Farver fra Figma-designet
 const WHITE_TEXT = "#FFFFF7";
@@ -14,9 +16,10 @@ const BLUE = "#245C85";
 const PLACEHOLDER = "#657563";
 const INPUT_BORDER = "#E6E8DE";
 
-export default function LoginScreen() {
+export default function LoginScreen({ onLogin, onBack }) {
   // Styrer om password vises eller skjules ("Show"-knappen)
   const [showPassword, setShowPassword] = useState(false);
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.background}>
@@ -29,6 +32,14 @@ export default function LoginScreen() {
 
       {/* Mørkt lag oven på billedet, så teksten er lettere at læse */}
       <View style={styles.overlay}>
+        {/* Tilbage-pil til welcome-skærmen */}
+        <TouchableOpacity
+          style={[styles.backButton, { top: insets.top + 8 }]}
+          onPress={onBack}
+        >
+          <Ionicons name="chevron-back" size={26} color={WHITE_TEXT} />
+        </TouchableOpacity>
+
         {/* Overskrift */}
         <Text style={styles.title}>Welcome back</Text>
         <Text style={styles.subtitle}>Your saved places. Your kind of day.</Text>
@@ -62,7 +73,7 @@ export default function LoginScreen() {
         </TouchableOpacity>
 
         {/* Log ind-knap */}
-        <TouchableOpacity style={styles.loginButton}>
+        <TouchableOpacity style={styles.loginButton} onPress={onLogin}>
           <Text style={styles.loginText}>Log in</Text>
         </TouchableOpacity>
 
@@ -91,6 +102,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(6, 26, 20, 0.6)",
     paddingHorizontal: 20,
     paddingTop: 160,
+  },
+  backButton: {
+    position: "absolute",
+    left: 12,
+    padding: 8,
+    opacity: 0.8,
   },
   title: {
     color: WHITE_TEXT,

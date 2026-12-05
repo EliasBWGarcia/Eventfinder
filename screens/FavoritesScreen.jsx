@@ -13,7 +13,7 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../c
 const SETTINGS_GEAR = require("../assets/settings/settings-gear.png");
 
 // Saved tab.
-export default function FavoritesScreen() {
+export default function FavoritesScreen({ onLogout }) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -75,7 +75,11 @@ export default function FavoritesScreen() {
         )}
       </ScrollView>
 
-      <SettingsSheet visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
+      <SettingsSheet
+        visible={settingsVisible}
+        onClose={() => setSettingsVisible(false)}
+        onLogout={onLogout}
+      />
     </View>
   );
 }

@@ -10,7 +10,7 @@ import {
 const WHITE_TEXT = "#FFFFF7";
 const DARK_GREEN = "#213D34";
 
-export default function WelcomeScreen() {
+export default function WelcomeScreen({ onNext }) {
   return (
     <View style={styles.background}>
       {/* Baggrundsbillede bag alt indhold */}
@@ -33,11 +33,11 @@ export default function WelcomeScreen() {
         <View>
           <Text style={styles.tagline}>Good days start here.</Text>
 
-          <TouchableOpacity style={styles.button}>
+          <TouchableOpacity style={styles.button} onPress={onNext}>
             <Text style={styles.buttonText}>Get started</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity>
+          <TouchableOpacity onPress={onNext}>
             <Text style={styles.loginText}>Already have an account? Log in</Text>
           </TouchableOpacity>
         </View>
