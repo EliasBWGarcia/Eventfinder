@@ -25,7 +25,7 @@ const CLOSE_DISTANCE_RATIO = 0.3;
 const CLOSE_VELOCITY = 0.5;
 
 // Slides in from the right. Closes with Done, a tap outside, or a swipe right.
-export default function SettingsSheet({ visible, onClose }) {
+export default function SettingsSheet({ visible, onClose, onLogout }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const sheetWidth = width * SHEET_WIDTH_RATIO;
@@ -152,7 +152,7 @@ export default function SettingsSheet({ visible, onClose }) {
           ))}
 
           <View style={[styles.list, styles.section]}>
-            <SettingsRow label="Log out" destructive />
+            <SettingsRow label="Log out" destructive onPress={onLogout} />
           </View>
         </View>
 
