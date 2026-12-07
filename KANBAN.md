@@ -28,23 +28,23 @@ Uge 51 (14.–18. dec) er resten af backloggen. K4, K8, K11 og K12 er Skal-krav 
 
 ## Fordeling
 
-Fordelingen samler hver persons issues om én del af appen, så hver person har et sammenhængende område at forklare til eksamen. Navnene er hentet fra Git. Ret dem, hvis gruppen er større.
+Fordelingen følger de tildelinger, der allerede stod på GitHub (login til Elias, Cloud Functions til Magnus, kort til Jacob). Hver person har et sammenhængende område at forklare til eksamen. Issues ligger også som GitHub Issues med samme K-nummer i titlen.
 
 | Person | Område | Issues | Pensum at forklare |
 | --- | --- | --- | --- |
-| Jacob | Backend, data og kort | K1, K2, K3, K4, K14 | Cloud Functions, API-brug, kort, GPS (F2), multitouch (F20) |
-| Magnus | Login, adgang og billeder | K5, K6, K7, K8, K15 | Brugeradministration, adgangsstyring, kamera, fillagring, animation (F19) |
-| Elias | Eventdetaljer og favoritter | K9, K10, K11, K12, K13 | Navigation, pop op, CRUD, onSnapshot, FlatList, gestures |
+| Magnus | Backend og favoritter i Firestore | K1, K2, K14, K10, K11 | Cloud Functions, API-brug, CRUD, onSnapshot, FlatList |
+| Jacob | Kort og eventdetaljer | K3, K4, K9, K12 | Kort, GPS (F2), multitouch (F20), navigation, pop op, redigérbar detaljeside |
+| Elias | Login, adgang og billeder | K5, K6, K7, K8, K13, K15 | Brugeradministration, adgangsstyring, kamera, fillagring, animation (F16, F19), EAS |
 | Alle | Test og aflevering | K16, K17 | |
 
 **Uoverensstemmelse i kravspecifikationen:** I tabellerne står F8 (tids-slider) og F17–F18 (kamera og billeder) som **Skal**. Under "Åbne beslutninger" står de som Kan og Bør, og optællingen "15 Skal, 5 Bør, 1 Kan" passer heller ikke med tabellerne. Boardet følger tabellerne. Ret kravspecifikationen, så de to steder siger det samme.
 
 ---
 
-## Jacob: Backend, data og kort
+## Magnus: Backend og favoritter i Firestore
 
 ### K1 · Firebase-projektet klar til resten
-**Krav:** NF6, NF11 · **Ansvarlig:** Jacob · **Reviewer:** Magnus · **Afhænger af:** –
+**Krav:** NF6, NF11 · **Ansvarlig:** Magnus · **Reviewer:** Jacob · **Afhænger af:** –
 
 **Formål:** Alle andre issues bruger Auth, Storage eller Cloud Functions. Projektet skal være sat op først, så ingen sidder fast.
 
@@ -69,7 +69,7 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] Appen starter stadig, og alle tre i gruppen kan køre den.
 
 ### K2 · syncEvents henter events fra Billetto til Firestore
-**Krav:** F1 (backend), NF6 · **Ansvarlig:** Jacob · **Reviewer:** Elias · **Afhænger af:** K1
+**Krav:** F1 (backend), NF6 · **Ansvarlig:** Magnus · **Reviewer:** Jacob · **Afhænger af:** K1
 
 **Formål:** Appen må aldrig tale med Billetto. En Cloud Function henter events én gang i døgnet og gemmer dem i Firestore i appens eventformat.
 
@@ -100,8 +100,73 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] En ny kørsel overskriver eksisterende events i stedet for at lave dubletter.
 - [ ] Ingen events ligger uden for København eller uden for perioden.
 
+### K14 · Åbne beslutninger: kategorier og synkroniseringsperiode
+**Krav:** Åbne beslutninger i kravspecifikationen · **Ansvarlig:** Magnus · **Reviewer:** Alle · **Afhænger af:** K2
+
+**Formål:** K4 og K2 kan ikke gøres færdige, før gruppen har besluttet, hvilke kategorier brugeren ser, og hvor langt frem der hentes.
+
+**Trin:**
+1. Brug loggen fra K2 til at se, hvilke Billetto-kategorier der findes i København, og hvor mange events hver har.
+2. Foreslå 3–5 overordnede kategorier, og fordel Billetto-kategorierne i `constants/categories.js`.
+3. Hvis en ny kategori skal have sit eget ikon, så hent det fra Figma.
+4. Beslut, om `syncEvents` beholder 30 dage, eller kun henter i dag og i morgen.
+5. Skriv begge beslutninger ind i kravspecifikationen, og kryds dem af der.
+
+**Leverance:**
+- Opdateret `constants/categories.js`.
+- Beslutningerne er skrevet ind i kravspecifikationen.
+
+**Acceptkriterier:**
+- [ ] Hele gruppen har sagt ja til kategorierne.
+- [ ] Hvert event i København får en af kategorierne eller "Andet".
+- [ ] Synkroniseringsperioden er besluttet og står i kravspecifikationen.
+
+### K10 · Gem og fjern et event som favorit
+**Krav:** F12 · **Ansvarlig:** Magnus · **Reviewer:** Elias · **Afhænger af:** K5, K7, K9
+
+**Formål:** Brugeren skal kunne gemme events til senere. Det dækker create og delete i Firestore.
+
+**Trin:**
+1. Lav `services/favorites.js` med `addFavorite` og `removeFavorite`.
+2. En favorit gemmes under `users/{uid}/favorites/{eventId}` med `title`, `category`, `location`, `startsAt` og `savedAt`.
+3. Tilføj en bogmærke-knap på detaljesiden, der viser, om eventet allerede er gemt.
+
+**Leverance:**
+- `services/favorites.js`.
+- Bogmærke-knap på detaljesiden.
+
+**Acceptkriterier:**
+- [ ] Tryk gemmer dokumentet i Firestore, og et nyt tryk sletter det.
+- [ ] Knappen viser den rigtige tilstand, når detaljesiden åbnes igen.
+- [ ] Favoritten ligger under den rigtige brugers `uid`.
+
+### K11 · Saved-listen opdateres live og kan søges i
+**Krav:** F13, F15, NF9 · **Ansvarlig:** Magnus · **Reviewer:** Jacob · **Afhænger af:** K10
+
+**Formål:** Saved skal altid vise brugerens aktuelle favoritter uden genindlæsning.
+
+**Trin:**
+1. Erstat den tomme `favorites = []` i `FavoritesScreen` med en `onSnapshot`-lytter på brugerens favoritter i `services/favorites.js`.
+2. Afmeld lytteren i `useEffect`'s oprydning (NF9).
+3. Skift `.map()` ud med en `FlatList`.
+4. Tilpas `SavedPlaceRow` til appens format: `location.name` og `startsAt`.
+5. Filtrér listen på titel ud fra søgefeltet.
+
+**Leverance:**
+- Saved-skærmen viser rigtige favoritter.
+
+**Acceptkriterier:**
+- [ ] Gemmes en favorit på detaljesiden, dukker den op på Saved uden genindlæsning.
+- [ ] Søgning på en del af titlen viser kun matchende favoritter, og tom søgning viser alle.
+- [ ] Har brugeren ingen favoritter, vises tom-tilstanden.
+- [ ] Lytteren afmeldes, når skærmen lukker eller brugeren logger ud.
+
+---
+
+## Jacob: Kort og eventdetaljer
+
 ### K3 · Events vises som markører på kortet
-**Krav:** F1, F6, NF8 · **Ansvarlig:** Jacob · **Reviewer:** Elias · **Afhænger af:** K2, K5, K7
+**Krav:** F1, F6, NF8 · **Ansvarlig:** Jacob · **Reviewer:** Magnus · **Afhænger af:** K2, K5, K7
 
 **Formål:** Kortet er appens forside, så det skal vise de rigtige events.
 
@@ -123,7 +188,7 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] Kun `services/events.js` importerer Firestore. Skærmen gør ikke.
 
 ### K4 · Søgning, kategorifilter og tids-slider på kortet
-**Krav:** F5, F7, F8 · **Ansvarlig:** Jacob · **Reviewer:** Magnus · **Afhænger af:** K3, K14
+**Krav:** F5, F7, F8 · **Ansvarlig:** Jacob · **Reviewer:** Elias · **Afhænger af:** K3, K14
 
 **Formål:** Brugeren skal hurtigt kunne finde de events, der passer til lige nu.
 
@@ -145,33 +210,52 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] Slider på kl. 21 viser kun 21-events. Flyttes den til 22, skifter markørerne.
 - [ ] Ved åbning står slideren på den aktuelle time.
 
-### K14 · Åbne beslutninger: kategorier og synkroniseringsperiode
-**Krav:** Åbne beslutninger i kravspecifikationen · **Ansvarlig:** Jacob · **Reviewer:** Alle · **Afhænger af:** K2
+### K9 · Pop op og detaljeside for et event
+**Krav:** F3, F4 · **Ansvarlig:** Jacob · **Reviewer:** Elias · **Afhænger af:** K3 (kan startes med et testdokument)
 
-**Formål:** K4 og K2 kan ikke gøres færdige, før gruppen har besluttet, hvilke kategorier brugeren ser, og hvor langt frem der hentes.
+**Formål:** Brugeren skal kunne se, hvad et event er, og komme videre til Billetto. Detaljesiden er også der, hvor favoritter gemmes (K10) og noter skrives (K12).
 
 **Trin:**
-1. Brug loggen fra K2 til at se, hvilke Billetto-kategorier der findes i København, og hvor mange events hver har.
-2. Foreslå 3–5 overordnede kategorier, og fordel Billetto-kategorierne i `constants/categories.js`.
-3. Hvis en ny kategori skal have sit eget ikon, så hent det fra Figma.
-4. Beslut, om `syncEvents` beholder 30 dage, eller kun henter i dag og i morgen.
-5. Skriv begge beslutninger ind i kravspecifikationen, og kryds dem af der.
+1. Indtil K3 er færdig, kan du oprette et testdokument i `events` manuelt i Firebase-konsollen med felterne fra "Appens eventformat".
+2. Tryk på en markør viser en pop op med titel, tidspunkt og sted.
+3. Tilføj en stack-navigator i Map-fanen, så pop op'en kan åbne en `EventDetailScreen` med tilbage-knap.
+   - Installér `@react-navigation/native-stack` med `npx expo install`.
+4. Detaljesiden viser alle felter, billede og en knap, der åbner `url` i browseren.
+5. Komponenter lægges i `components/eventdetail/` eller `components/discover/` (NF4).
 
 **Leverance:**
-- Opdateret `constants/categories.js`.
-- Beslutningerne er skrevet ind i kravspecifikationen.
+- Pop op på kortet.
+- `screens/EventDetailScreen.jsx`.
 
 **Acceptkriterier:**
-- [ ] Hele gruppen har sagt ja til kategorierne.
-- [ ] Hvert event i København får en af kategorierne eller "Andet".
-- [ ] Synkroniseringsperioden er besluttet og står i kravspecifikationen.
+- [ ] Tryk på en markør viser titel, tidspunkt og sted.
+- [ ] Fra pop op'en åbnes detaljesiden, og tilbage-knappen fører til kortet med samme udsnit.
+- [ ] Billetto-knappen åbner eventet på billetto.dk.
+- [ ] Et event uden billede ser stadig pænt ud.
+
+### K12 · Note på en favorit
+**Krav:** F14 · **Ansvarlig:** Jacob · **Reviewer:** Magnus · **Afhænger af:** K11
+
+**Formål:** Viser en redigérbar detaljeside med "Gem" (uge 37) og update i CRUD (uge 38).
+
+**Trin:**
+1. Tryk på en favorit i Saved åbner detaljesiden fra K9.
+2. Er eventet gemt, vises et tekstfelt til en note og en "Gem"-knap.
+3. "Gem" opdaterer `note` på favoritten med `updateDoc`.
+
+**Leverance:**
+- Notefelt på detaljesiden for gemte events.
+
+**Acceptkriterier:**
+- [ ] Noten gemmes og står der stadig efter genstart.
+- [ ] Notefeltet vises ikke for events, der ikke er gemt.
 
 ---
 
-## Magnus: Login, adgang og billeder
+## Elias: Login, adgang og billeder
 
 ### K5 · Opret konto, log ind og log ud med Firebase Auth
-**Krav:** F9, F10 · **Ansvarlig:** Magnus · **Reviewer:** Jacob · **Afhænger af:** K1
+**Krav:** F9, F10 · **Ansvarlig:** Elias · **Reviewer:** Magnus · **Afhænger af:** K1
 
 **Formål:** Favoritter og profilbillede hører til en bestemt bruger, så brugeren skal kunne have en konto.
 
@@ -195,7 +279,7 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] "Log out" logger ud.
 
 ### K6 · Vis Welcome og Login eller fanerne ud fra login-status
-**Krav:** F11 · **Ansvarlig:** Magnus · **Reviewer:** Elias · **Afhænger af:** K5 · **Status:** I gang
+**Krav:** F11 · **Ansvarlig:** Elias · **Reviewer:** Jacob · **Afhænger af:** K5 · **Status:** I gang (Magnus har lavet skærmskiftet, Elias bygger videre)
 
 **Formål:** Kun indloggede brugere må se Map og Saved. Lige nu skifter `App.js` skærm med `useState`, men den ved ikke, om brugeren faktisk er logget ind.
 
@@ -214,7 +298,7 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] Lytteren på `onAuthStateChanged` afmeldes i `useEffect`'s oprydning.
 
 ### K7 · Rules for Firestore og Storage
-**Krav:** NF7 · **Ansvarlig:** Magnus · **Reviewer:** Jacob · **Afhænger af:** K1
+**Krav:** NF7 · **Ansvarlig:** Elias · **Reviewer:** Magnus · **Afhænger af:** K1
 
 **Formål:** I dag lukker `firestore.rules` alt, så appen kan ikke læse noget. Rules skal åbne præcis det, der er brug for.
 
@@ -233,7 +317,7 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] Ikke-indloggede brugere kan ikke læse noget.
 
 ### K8 · Profilbillede med kamera og Firebase Storage
-**Krav:** F17, F18 · **Ansvarlig:** Magnus · **Reviewer:** Elias · **Afhænger af:** K5, K7
+**Krav:** F17, F18 · **Ansvarlig:** Elias · **Reviewer:** Jacob · **Afhænger af:** K5, K7
 
 **Formål:** Viser pensum om kamera (uge 40) og cloud-fillagring (uge 39).
 
@@ -254,107 +338,6 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] Billedet vises stadig efter log ud og log ind.
 - [ ] Afviser brugeren adgang til kamera, crasher appen ikke.
 
-### K15 · EAS preview-build til testere
-**Krav:** F21 (Bør) · **Ansvarlig:** Magnus · **Reviewer:** Jacob · **Afhænger af:** K3, K5
-
-**Formål:** Undervisere og testere skal kunne installere appen via QR-kode uden Expo Go.
-
-**Trin:**
-1. Opret `eas.json` med en `preview`-profil til intern distribution.
-2. Kør `npx eas-cli@latest build --profile preview` til Android, og til iOS hvis gruppen har en Apple-udviklerkonto.
-3. Firebase-værdierne fra `.env` skal være sat som EAS-miljøvariabler.
-
-**Leverance:**
-- `eas.json`.
-- Et link eller en QR-kode til et build.
-
-**Acceptkriterier:**
-- [ ] En person uden for gruppen kan installere appen fra linket og logge ind.
-
----
-
-## Elias: Eventdetaljer og favoritter
-
-### K9 · Pop op og detaljeside for et event
-**Krav:** F3, F4 · **Ansvarlig:** Elias · **Reviewer:** Jacob · **Afhænger af:** K3 (kan startes med et testdokument)
-
-**Formål:** Brugeren skal kunne se, hvad et event er, og komme videre til Billetto. Detaljesiden er også der, hvor favoritter gemmes (K10) og noter skrives (K12).
-
-**Trin:**
-1. Indtil K3 er færdig, kan du oprette et testdokument i `events` manuelt i Firebase-konsollen med felterne fra "Appens eventformat".
-2. Tryk på en markør viser en pop op med titel, tidspunkt og sted.
-3. Tilføj en stack-navigator i Map-fanen, så pop op'en kan åbne en `EventDetailScreen` med tilbage-knap.
-   - Installér `@react-navigation/native-stack` med `npx expo install`.
-4. Detaljesiden viser alle felter, billede og en knap, der åbner `url` i browseren.
-5. Komponenter lægges i `components/eventdetail/` eller `components/discover/` (NF4).
-
-**Leverance:**
-- Pop op på kortet.
-- `screens/EventDetailScreen.jsx`.
-
-**Acceptkriterier:**
-- [ ] Tryk på en markør viser titel, tidspunkt og sted.
-- [ ] Fra pop op'en åbnes detaljesiden, og tilbage-knappen fører til kortet med samme udsnit.
-- [ ] Billetto-knappen åbner eventet på billetto.dk.
-- [ ] Et event uden billede ser stadig pænt ud.
-
-### K10 · Gem og fjern et event som favorit
-**Krav:** F12 · **Ansvarlig:** Elias · **Reviewer:** Magnus · **Afhænger af:** K5, K7, K9
-
-**Formål:** Brugeren skal kunne gemme events til senere. Det dækker create og delete i Firestore.
-
-**Trin:**
-1. Lav `services/favorites.js` med `addFavorite` og `removeFavorite`.
-2. En favorit gemmes under `users/{uid}/favorites/{eventId}` med `title`, `category`, `location`, `startsAt` og `savedAt`.
-3. Tilføj en bogmærke-knap på detaljesiden, der viser, om eventet allerede er gemt.
-
-**Leverance:**
-- `services/favorites.js`.
-- Bogmærke-knap på detaljesiden.
-
-**Acceptkriterier:**
-- [ ] Tryk gemmer dokumentet i Firestore, og et nyt tryk sletter det.
-- [ ] Knappen viser den rigtige tilstand, når detaljesiden åbnes igen.
-- [ ] Favoritten ligger under den rigtige brugers `uid`.
-
-### K11 · Saved-listen opdateres live og kan søges i
-**Krav:** F13, F15, NF9 · **Ansvarlig:** Elias · **Reviewer:** Jacob · **Afhænger af:** K10
-
-**Formål:** Saved skal altid vise brugerens aktuelle favoritter uden genindlæsning.
-
-**Trin:**
-1. Erstat den tomme `favorites = []` i `FavoritesScreen` med en `onSnapshot`-lytter på brugerens favoritter i `services/favorites.js`.
-2. Afmeld lytteren i `useEffect`'s oprydning (NF9).
-3. Skift `.map()` ud med en `FlatList`.
-4. Tilpas `SavedPlaceRow` til appens format: `location.name` og `startsAt`.
-5. Filtrér listen på titel ud fra søgefeltet.
-
-**Leverance:**
-- Saved-skærmen viser rigtige favoritter.
-
-**Acceptkriterier:**
-- [ ] Gemmes en favorit på detaljesiden, dukker den op på Saved uden genindlæsning.
-- [ ] Søgning på en del af titlen viser kun matchende favoritter, og tom søgning viser alle.
-- [ ] Har brugeren ingen favoritter, vises tom-tilstanden.
-- [ ] Lytteren afmeldes, når skærmen lukker eller brugeren logger ud.
-
-### K12 · Note på en favorit
-**Krav:** F14 · **Ansvarlig:** Elias · **Reviewer:** Magnus · **Afhænger af:** K11
-
-**Formål:** Viser en redigérbar detaljeside med "Gem" (uge 37) og update i CRUD (uge 38).
-
-**Trin:**
-1. Tryk på en favorit i Saved åbner detaljesiden fra K9.
-2. Er eventet gemt, vises et tekstfelt til en note og en "Gem"-knap.
-3. "Gem" opdaterer `note` på favoritten med `updateDoc`.
-
-**Leverance:**
-- Notefelt på detaljesiden for gemte events.
-
-**Acceptkriterier:**
-- [ ] Noten gemmes og står der stadig efter genstart.
-- [ ] Notefeltet vises ikke for events, der ikke er gemt.
-
 ### K13 · Swipe en favorit til siden for at slette
 **Krav:** F16 (Bør) · **Ansvarlig:** Elias · **Reviewer:** Magnus · **Afhænger af:** K11
 
@@ -372,6 +355,23 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 - [ ] En kort swipe glider tilbage, og en lang swipe sletter med animation.
 - [ ] Favoritten forsvinder også i Firestore.
 - [ ] Almindelige tryk på rækken virker stadig.
+
+### K15 · EAS preview-build til testere
+**Krav:** F21 (Bør) · **Ansvarlig:** Elias · **Reviewer:** Jacob · **Afhænger af:** K3, K5
+
+**Formål:** Undervisere og testere skal kunne installere appen via QR-kode uden Expo Go.
+
+**Trin:**
+1. Opret `eas.json` med en `preview`-profil til intern distribution.
+2. Kør `npx eas-cli@latest build --profile preview` til Android, og til iOS hvis gruppen har en Apple-udviklerkonto.
+3. Firebase-værdierne fra `.env` skal være sat som EAS-miljøvariabler.
+
+**Leverance:**
+- `eas.json`.
+- Et link eller en QR-kode til et build.
+
+**Acceptkriterier:**
+- [ ] En person uden for gruppen kan installere appen fra linket og logge ind.
 
 ---
 
@@ -405,7 +405,7 @@ Fordelingen samler hver persons issues om én del af appen, så hver person har 
 1. Opdatér README med den faktiske struktur. Den nævner i dag ingen events, `functions/` eller `services/auth.js`.
 2. Hver person øver forklaringen af sine issues og de krav, der allerede findes:
    - Jacob: F2 og F20.
-   - Magnus: F19.
+   - Elias: F19.
 3. Lav en gennemgang af demoen, hvor hver person viser sin del.
 
 **Leverance:**
