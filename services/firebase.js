@@ -2,6 +2,7 @@
 // The rest of the app imports `db` from here and never sees the config itself.
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { getAuth} from "firebase/auth"
 
 // The values come from .env. Expo only inlines EXPO_PUBLIC_ variables,
 // and only when written out in full as process.env.NAME (no destructuring).
@@ -19,6 +20,7 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
+export const auth = getAuth(app)
 
 // Auth is postponed. When login is added, use initializeAuth with
 // getReactNativePersistence(AsyncStorage) so the user stays logged in:
