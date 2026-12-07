@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { login } from "../services/authService.js"
 
 // Farver fra Figma-designet
 const WHITE_TEXT = "#FFFFF7";
@@ -19,7 +20,18 @@ const INPUT_BORDER = "#E6E8DE";
 export default function LoginScreen({ onLogin, onBack }) {
   // Styrer om password vises eller skjules ("Show"-knappen)
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordText, setPasswordText] = useState("")
+  const [emailText, setEmailText] = useState("")
   const insets = useSafeAreaInsets();
+
+  async function handleLogin() {
+    try {
+      await login(emailText, passwordText)
+      onLogin()
+    } catch (err) {
+      console.log("Login failed:", err.message)
+    }
+  }
 
   return (
     <View style={styles.background}>
@@ -52,6 +64,8 @@ export default function LoginScreen({ onLogin, onBack }) {
           placeholderTextColor={PLACEHOLDER}
           keyboardType="email-address"
           autoCapitalize="none"
+          onChangeText={setEmailText}
+          value={emailText}
         />
 
         {/* Password */}
@@ -62,6 +76,8 @@ export default function LoginScreen({ onLogin, onBack }) {
             placeholder="Enter your password"
             placeholderTextColor={PLACEHOLDER}
             secureTextEntry={!showPassword}
+            onChangeText={setPasswordText}
+            value={passwordText}
           />
           <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
             <Text style={styles.showText}>{showPassword ? "Hide" : "Show"}</Text>
@@ -73,7 +89,7 @@ export default function LoginScreen({ onLogin, onBack }) {
         </TouchableOpacity>
 
         {/* Log ind-knap */}
-        <TouchableOpacity style={styles.loginButton} onPress={onLogin}>
+        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
           <Text style={styles.loginText}>Log in</Text>
         </TouchableOpacity>
 
