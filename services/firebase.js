@@ -1,7 +1,10 @@
 // Keeps the Firebase client configuration in one place.
-// The rest of the app imports `db` from here and never sees the config itself.
+// The rest of the app imports `db`, `auth` and `storage` from here and never sees the config itself.
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
+import { getStorage } from 'firebase/storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAuth} from "firebase/auth"
 
 // The values come from .env. Expo only inlines EXPO_PUBLIC_ variables,
@@ -19,9 +22,13 @@ const firebaseConfig = {
 // otherwise initializeApp fails with "duplicate-app".
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-export const db = getFirestore(app);
-export const auth = getAuth(app)
 
-// Auth is postponed. When login is added, use initializeAuth with
-// getReactNativePersistence(AsyncStorage) so the user stays logged in:
-// https://expo.fyi/firebase-js-auth-setup
+export const db = getFirestore(app);
+
+// AsyncStorage keeps the user logged in after the app is closed.
+// initializeAuth may only run once, so a hot reload reuses the existing auth.
+export const auth = isFirstLoad
+  ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
+  : getAuth(app);
+
+export const storage = getStorage(app);
