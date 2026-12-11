@@ -5,7 +5,6 @@ import { getFirestore } from 'firebase/firestore';
 import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getAuth} from "firebase/auth"
 
 // The values come from .env. Expo only inlines EXPO_PUBLIC_ variables,
 // and only when written out in full as process.env.NAME (no destructuring).
@@ -20,8 +19,8 @@ const firebaseConfig = {
 
 // Reuse the app if it already exists (e.g. after a hot reload),
 // otherwise initializeApp fails with "duplicate-app".
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-
+const isFirstLoad = getApps().length === 0;
+const app = isFirstLoad ? initializeApp(firebaseConfig) : getApp();
 
 export const db = getFirestore(app);
 
