@@ -4,6 +4,13 @@ rules_version = '2';
 // Når favoritter/login kommer, åbnes kun for den indloggede brugers egne data.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // K7: Logged-in users can read events. Only syncEvents (backend) writes them.
+    match /events/{eventId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Everything else stays closed.
     match /{document=**} {
       allow read, write: if false;
     }
