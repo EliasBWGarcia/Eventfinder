@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import SearchBar from "../components/discover/SearchBar";
 import EventMap from "../components/discover/EventMap";
-import { colors, fonts, fontSizes, spacing } from "../constants/theme";
+import { getEvents } from "../services/events";
+import { colors, fonts, fontSizes, spacing, radii, shadows } from "../constants/theme";
 
 const CITY = "Copenhagen";
 
@@ -13,6 +14,26 @@ const CITY = "Copenhagen";
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  // Get the events once when the Map tab opens.
+  useEffect(() => {
+    async function loadEvents() {
+      try {
+        const result = await getEvents();
+        setEvents(result);
+      } catch (err) {
+        console.warn("Could not get events:", err.message);
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadEvents();
+  }, []);
 
   return (
     <View style={styles.screen}>
@@ -26,7 +47,27 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      <EventMap />
+      <View style={styles.mapArea}>
+        <EventMap events={events} />
+
+        {loading && (
+          <View style={styles.message}>
+            <ActivityIndicator color={colors.primary} />
+          </View>
+        )}
+
+        {error && (
+          <View style={styles.message}>
+            <Text style={styles.messageText}>Could not load events. Check your connection.</Text>
+          </View>
+        )}
+
+        {!loading && !error && events.length === 0 && (
+          <View style={styles.message}>
+            <Text style={styles.messageText}>No events right now.</Text>
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -48,5 +89,24 @@ const styles = StyleSheet.create({
   },
   section: {
     marginTop: spacing.lg,
+  },
+  mapArea: {
+    flex: 1,
+  },
+  // Small box at the top of the map for loading, empty and error.
+  message: {
+    position: "absolute",
+    top: spacing.lg,
+    alignSelf: "center",
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.full,
+    backgroundColor: colors.background,
+    boxShadow: shadows.floating,
+  },
+  messageText: {
+    fontFamily: fonts.medium,
+    fontSize: fontSizes.body,
+    color: colors.text,
   },
 });
