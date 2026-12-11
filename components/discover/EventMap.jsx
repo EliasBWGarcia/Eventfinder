@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
-import MapView from "react-native-maps";
+import MapView, { Marker } from "react-native-maps";
 import { Image } from "expo-image";
 import * as Location from "expo-location";
 
@@ -32,7 +32,8 @@ const QUIET_MAP_STYLE = [
 ];
 
 // Map of Copenhagen (Apple Maps on iOS, Google Maps on Android).
-export default function EventMap() {
+// Shows a marker for each event that has coordinates.
+export default function EventMap({ events }) {
   const mapRef = useRef(null);
   // The user's position, or null if it isn't available.
   const [location, setLocation] = useState(null);
@@ -90,7 +91,27 @@ export default function EventMap() {
         showsPointsOfInterests={false}
         showsBuildings={false}
         customMapStyle={QUIET_MAP_STYLE}
-      />
+      >
+        {events.map((event) => {
+          // Skip events without coordinates.
+          if (event.location?.latitude == null || event.location?.longitude == null) {
+            return null;
+          }
+
+          return (
+            <Marker
+              key={event.id}
+              coordinate={{
+                latitude: event.location.latitude,
+                longitude: event.location.longitude,
+              }}
+              title={event.title}
+              description={event.location.name}
+              pinColor={colors.primary}
+            />
+          );
+        })}
+      </MapView>
 
       <Pressable
         onPress={recenter}
