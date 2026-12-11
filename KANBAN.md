@@ -26,6 +26,25 @@ Boardet bygger på kravspecifikationen (7. december 2026). Kravene står som F1�
 
 Uge 51 (14.–18. dec) er resten af backloggen. K4, K8, K11 og K12 er Skal-krav og skal være færdige 18. december.
 
+## Appens eventformat
+
+Sådan ser et dokument ud i `events/{billettoId}`. `toEvent()` i `functions/toEvent.js` laver Billettos data om til dette format, og appen læser kun disse felter.
+
+| Felt | Type | Fra Billetto |
+| --- | --- | --- |
+| `id` | tekst | `id` |
+| `title` | tekst | `title` |
+| `description` | tekst eller `null` | `description` |
+| `url` | tekst | `url` |
+| `imageUrl` | tekst eller `null` | `image_link` |
+| `category` | tekst, fx `"music"` | `categorization.category` |
+| `startsAt` | Firestore-dato | `startdate` |
+| `location.name` | tekst | `location.location_name` |
+| `location.latitude` | tal eller `null` | `location.coordinates.latitude` |
+| `location.longitude` | tal eller `null` | `location.coordinates.longitude` |
+
+`category` beholder Billettos navn. `constants/categories.js` laver det om til appens kategorier. Events uden koordinater får `null` og vises ikke på kortet.
+
 ## Fordeling
 
 Fordelingen følger de tildelinger, der allerede stod på GitHub (login til Elias, Cloud Functions til Magnus, kort til Jacob). Hver person har et sammenhængende område at forklare til eksamen. Issues ligger også som GitHub Issues med samme K-nummer i titlen.
