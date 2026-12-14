@@ -1,6 +1,3 @@
-const startsAt = event.startsAt.toDate();
-const endsAt = event.endsAt.toDate();
-if (chosenTime < startsAt || chosenTime >= endsAt) return false;
 import { useEffect, useState } from "react";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
