@@ -6,12 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SearchBar from "../components/discover/SearchBar";
 import EventMap from "../components/discover/EventMap";
 import { getEvents } from "../services/events";
+import { getCategory } from "../constants/categories";
 import { colors, fonts, fontSizes, spacing, radii, shadows } from "../constants/theme";
 
 const CITY = "Copenhagen";
 
 // Map tab.
-export default function DiscoverScreen() {
+export default function DiscoverScreen({ selectedCategories }) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [events, setEvents] = useState([]);
@@ -35,6 +36,13 @@ export default function DiscoverScreen() {
     loadEvents();
   }, []);
 
+  const filteredEvents = events.filter((event) => {
+    if (selectedCategories.length === 0) return true;
+
+    const category = getCategory(event.category);
+    return selectedCategories.includes(category.id);
+  });
+
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
@@ -48,7 +56,7 @@ export default function DiscoverScreen() {
       </View>
 
       <View style={styles.mapArea}>
-        <EventMap events={events} />
+        <EventMap events={filteredEvents} />
 
         {loading && (
           <View style={styles.message}>
@@ -62,9 +70,11 @@ export default function DiscoverScreen() {
           </View>
         )}
 
-        {!loading && !error && events.length === 0 && (
+        {!loading && !error && filteredEvents.length === 0 && (
           <View style={styles.message}>
-            <Text style={styles.messageText}>No events right now.</Text>
+            <Text style={styles.messageText}>
+              {events.length ? "No events in your selected categories." : "No events right now."}
+            </Text>
           </View>
         )}
       </View>

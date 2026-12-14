@@ -2,7 +2,7 @@ import { colors } from "./theme";
 
 // The app's categories. `billetto` lists the Billetto categories
 // (`event.categorization.category`) that are shown with each one.
-const categories = [
+export const categories = [
   {
     id: "food_drink",
     label: "Eat & drink",
@@ -11,11 +11,25 @@ const categories = [
     billetto: ["food_drink"],
   },
   {
+    id: "music",
+    label: "Music",
+    listIcon: require("../assets/categories/stop-music.svg"),
+    tint: colors.tintMusic,
+    billetto: ["music"],
+  },
+  {
     id: "culture",
     label: "Culture",
     listIcon: require("../assets/categories/stop-art.svg"),
     tint: colors.tintCulture,
-    billetto: ["music", "performing_arts", "film_media", "community"],
+    billetto: ["performing_arts", "community"],
+  },
+  {
+    id: "film",
+    label: "Film",
+    listIcon: require("../assets/categories/stop-film.svg"),
+    tint: colors.tintFilm,
+    billetto: ["film_media"],
   },
   {
     id: "outdoors",

@@ -22,8 +22,10 @@ export const colors = {
 
   // Behind category icons.
   tintCoffee: "#f2e5d7",
+  tintMusic: "#dcebf5",
   tintOutdoors: "#e5ebcf",
   tintCulture: "#ebe6f0",
+  tintFilm: "#f7e1e2",
 };
 
 // Inter, loaded in App.js.
