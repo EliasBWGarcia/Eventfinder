@@ -5,19 +5,29 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import SearchBar from "../components/discover/SearchBar";
 import EventMap from "../components/discover/EventMap";
+import EventPopup from "../components/discover/EventPopup";
 import { getEvents } from "../services/events";
 import { getCategory } from "../constants/categories";
-import { colors, fonts, fontSizes, spacing, radii, shadows } from "../constants/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  spacing,
+  radii,
+  shadows,
+} from "../constants/theme";
 
 const CITY = "Copenhagen";
 
 // Map tab.
-export default function DiscoverScreen({ selectedCategories }) {
+export default function DiscoverScreen({ navigation, selectedCategories }) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // The event whose pop-up is shown, or null.
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   // Get the events once when the Map tab opens.
   useEffect(() => {
@@ -56,7 +66,22 @@ export default function DiscoverScreen({ selectedCategories }) {
       </View>
 
       <View style={styles.mapArea}>
-        <EventMap events={filteredEvents} />
+        <EventMap
+          events={filteredEvents}
+          onSelectEvent={setSelectedEvent}
+          onPressMap={() => setSelectedEvent(null)}
+        />
+
+        {selectedEvent && (
+          <EventPopup
+            event={selectedEvent}
+            onClose={() => setSelectedEvent(null)}
+            // Only the id is sent. The detail page gets the event itself.
+            onOpen={() =>
+              navigation.navigate("EventDetail", { eventId: selectedEvent.id })
+            }
+          />
+        )}
 
         {loading && (
           <View style={styles.message}>
@@ -66,14 +91,18 @@ export default function DiscoverScreen({ selectedCategories }) {
 
         {error && (
           <View style={styles.message}>
-            <Text style={styles.messageText}>Could not load events. Check your connection.</Text>
+            <Text style={styles.messageText}>
+              Could not load events. Check your connection.
+            </Text>
           </View>
         )}
 
         {!loading && !error && filteredEvents.length === 0 && (
           <View style={styles.message}>
             <Text style={styles.messageText}>
-              {events.length ? "No events in your selected categories." : "No events right now."}
+              {events.length
+                ? "No events in your selected categories."
+                : "No events right now."}
             </Text>
           </View>
         )}
