@@ -73,12 +73,13 @@ export default function EventPopup({ event, onOpen, onClose }) {
 }
 
 const styles = StyleSheet.create({
-  // Sits above the "center on me" button in EventMap.
+  // Sits at the bottom of the map, just above the map logo and "Legal" link.
+  // Apple and Google require them to be visible.
   card: {
     position: "absolute",
     left: spacing.lg,
     right: spacing.lg,
-    bottom: spacing.lg + sizes.touchTarget + spacing.md,
+    bottom: 40,
     borderRadius: radii.xl,
     backgroundColor: colors.background,
     boxShadow: shadows.floating,
