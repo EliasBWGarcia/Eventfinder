@@ -1,8 +1,8 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
-import DiscoverScreen from "../screens/DiscoverScreen";
 import FavoritesScreen from "../screens/FavoritesScreen";
+import MapStack from "./MapStack";
 import TabBar from "./TabBar";
 
 const Tab = createBottomTabNavigator();
@@ -14,7 +14,7 @@ export default function AppNavigator({ onLogout, selectedCategories }) {
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="Map">
-        {() => <DiscoverScreen selectedCategories={selectedCategories} />}
+        {() => <MapStack selectedCategories={selectedCategories} />}
       </Tab.Screen>
       <Tab.Screen name="Saved">
         {() => <FavoritesScreen onLogout={onLogout} />}
