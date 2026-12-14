@@ -48,6 +48,7 @@ export default function App() {
         <NavigationContainer>
           <AppNavigator
             selectedCategories={selectedCategories}
+            setSelectedCategories={setSelectedCategories}
             onLogout={() => setScreen("login")}
           />
         </NavigationContainer>
