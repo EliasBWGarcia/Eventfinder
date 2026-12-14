@@ -4,7 +4,14 @@ import MapView, { Marker } from "react-native-maps";
 import { Image } from "expo-image";
 import * as Location from "expo-location";
 
-import { colors, spacing, radii, iconSizes, sizes, shadows } from "../../constants/theme";
+import {
+  colors,
+  spacing,
+  radii,
+  iconSizes,
+  sizes,
+  shadows,
+} from "../../constants/theme";
 
 const LOCATE = require("../../assets/discover/locate.svg");
 
@@ -28,12 +35,17 @@ const ANIMATION_MS = 500;
 // so only our own markers stand out. iOS uses showsPointsOfInterests instead.
 const QUIET_MAP_STYLE = [
   { featureType: "poi", stylers: [{ visibility: "off" }] },
-  { featureType: "transit", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  {
+    featureType: "transit",
+    elementType: "labels.icon",
+    stylers: [{ visibility: "off" }],
+  },
 ];
 
 // Map of Copenhagen (Apple Maps on iOS, Google Maps on Android).
 // Shows a marker for each event that has coordinates.
-export default function EventMap({ events }) {
+// onSelectEvent(event) is called when a marker is pressed, and onPressMap when the map itself is.
+export default function EventMap({ events, onSelectEvent, onPressMap }) {
   const mapRef = useRef(null);
   // The user's position, or null if it isn't available.
   const [location, setLocation] = useState(null);
@@ -69,7 +81,10 @@ export default function EventMap({ events }) {
   // Move to the user once their position is known.
   useEffect(() => {
     if (location) {
-      mapRef.current?.animateToRegion({ ...location, ...USER_ZOOM }, ANIMATION_MS);
+      mapRef.current?.animateToRegion(
+        { ...location, ...USER_ZOOM },
+        ANIMATION_MS,
+      );
     }
   }, [location]);
 
@@ -91,10 +106,18 @@ export default function EventMap({ events }) {
         showsPointsOfInterests={false}
         showsBuildings={false}
         customMapStyle={QUIET_MAP_STYLE}
+        onPress={(e) => {
+          // On iOS the map also gets the press when a marker is pressed. Ignore that one.
+          if (e.nativeEvent.action === "marker-press") return;
+          onPressMap();
+        }}
       >
         {events.map((event) => {
           // Skip events without coordinates.
-          if (event.location?.latitude == null || event.location?.longitude == null) {
+          if (
+            event.location?.latitude == null ||
+            event.location?.longitude == null
+          ) {
             return null;
           }
 
@@ -105,8 +128,7 @@ export default function EventMap({ events }) {
                 latitude: event.location.latitude,
                 longitude: event.location.longitude,
               }}
-              title={event.title}
-              description={event.location.name}
+              onPress={() => onSelectEvent(event)}
               pinColor={colors.primary}
             />
           );
