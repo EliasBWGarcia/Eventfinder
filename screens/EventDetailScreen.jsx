@@ -159,7 +159,11 @@ export default function EventDetailScreen({ route }) {
           accessibilityRole="link"
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Text style={styles.buttonText}>Se billetter på Billetto</Text>
+          <Text style={styles.buttonText}>
+            {event.id.startsWith("bibliotek_")
+              ? "Se arrangement på biblioteket"
+              : "Se billetter på Billetto"}
+          </Text>
           <Ionicons
             name="open-outline"
             size={iconSizes.sm}

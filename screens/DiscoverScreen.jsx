@@ -7,7 +7,9 @@ import SearchBar from "../components/discover/SearchBar";
 import EventMap from "../components/discover/EventMap";
 import EventPopup from "../components/discover/EventPopup";
 import CategoryChips from "../components/discover/CategoryChips";
-import TimeSlider from "../components/discover/TimeSlider";
+import PeriodFilter, {
+  defaultPeriod,
+} from "../components/discover/PeriodFilter";
 import { getEvents } from "../services/events";
 import { getCategory } from "../constants/categories";
 import {
@@ -21,11 +23,6 @@ import {
 
 const CITY = "København";
 
-// The start of the half hour a time is in, in minutes after midnight. E.g. 16:45 → 990 (16:30).
-function toHalfHour(date) {
-  return date.getHours() * 60 + (date.getMinutes() >= 30 ? 30 : 0);
-}
-
 // Map tab.
 export default function DiscoverScreen({
   navigation,
@@ -34,8 +31,7 @@ export default function DiscoverScreen({
 }) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
-  // The time on the slider, in minutes after midnight. Starts at the current half hour.
-  const [minutes, setMinutes] = useState(() => toHalfHour(new Date()));
+  const [selectedPeriod, setSelectedPeriod] = useState(defaultPeriod);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -59,13 +55,25 @@ export default function DiscoverScreen({
     loadEvents();
   }, []);
 
-  // The time chosen on the slider, today. At the current half hour the exact time is used,
-  // so the map shows what is on right now. Other times use the start of the half hour.
-  const now = new Date();
-  const chosenTime =
-    minutes === toHalfHour(now)
-      ? now
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, minutes);
+  function selectPeriod(period) {
+    setSelectedPeriod(period);
+    setSelectedEvent(null);
+  }
+
+  const periodStart = new Date();
+  periodStart.setHours(0, 0, 0, 0);
+
+  if (selectedPeriod.tomorrow) {
+    periodStart.setDate(periodStart.getDate() + 1);
+  } else if (selectedPeriod.weekend) {
+    // Sunday is 0, so its weekend started yesterday.
+    const weekday = periodStart.getDay();
+    const daysUntilSaturday = weekday === 0 ? -1 : 6 - weekday;
+    periodStart.setDate(periodStart.getDate() + daysUntilSaturday);
+  }
+
+  const periodEnd = new Date(periodStart);
+  periodEnd.setDate(periodStart.getDate() + selectedPeriod.days);
 
   const search = query.trim().toLowerCase();
 
@@ -73,11 +81,11 @@ export default function DiscoverScreen({
     // Search: the title must contain what is typed. Case is ignored.
     if (!event.title.toLowerCase().includes(search)) return false;
 
-    // Time: the event must be on at the chosen time, from when it starts until it ends.
+    // Include events that overlap any part of the period.
     if (!event.startsAt || !event.endsAt) return false;
     const startsAt = event.startsAt.toDate();
     const endsAt = event.endsAt.toDate();
-    if (chosenTime < startsAt || chosenTime >= endsAt) return false;
+    if (startsAt >= periodEnd || endsAt <= periodStart) return false;
 
     // Categories: no selected categories means all are shown.
     if (selectedCategories.length === 0) return true;
@@ -96,15 +104,18 @@ export default function DiscoverScreen({
           <SearchBar value={query} onChangeText={setQuery} />
         </View>
 
-        <View style={styles.section}>
-          <CategoryChips
-            selectedCategories={selectedCategories}
-            setSelectedCategories={setSelectedCategories}
+        <View style={styles.filters}>
+          <PeriodFilter
+            selectedPeriod={selectedPeriod}
+            onSelectPeriod={selectPeriod}
           />
-        </View>
-
-        <View style={styles.section}>
-          <TimeSlider minutes={minutes} onChangeMinutes={setMinutes} />
+          <View style={styles.divider} />
+          <View style={styles.categories}>
+            <CategoryChips
+              selectedCategories={selectedCategories}
+              setSelectedCategories={setSelectedCategories}
+            />
+          </View>
         </View>
       </View>
 
@@ -171,6 +182,20 @@ const styles = StyleSheet.create({
   },
   section: {
     marginTop: spacing.lg,
+  },
+  filters: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: spacing.lg,
+    gap: spacing.sm,
+  },
+  divider: {
+    width: 1,
+    height: spacing.xxl,
+    backgroundColor: colors.border,
+  },
+  categories: {
+    flex: 1,
   },
   mapArea: {
     flex: 1,

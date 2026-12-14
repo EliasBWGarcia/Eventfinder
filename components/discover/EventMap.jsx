@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { View, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet, Linking, Text } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { Image } from "expo-image";
 import * as Location from "expo-location";
 
 import {
   colors,
+  fontSizes,
   spacing,
   radii,
   iconSizes,
@@ -150,6 +151,19 @@ export default function EventMap({ events, onSelectEvent, onPressMap }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  credits: {
+    position: "absolute",
+    top: spacing.lg,
+    left: spacing.lg,
+    padding: spacing.xs,
+    backgroundColor: colors.background,
+    borderRadius: radii.s,
+  },
+  link: {
+    fontSize: fontSizes.base,
+    color: colors.primary,
+    textDecorationLine: "underline",
   },
   recenter: {
     position: "absolute",
