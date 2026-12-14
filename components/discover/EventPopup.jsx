@@ -25,7 +25,7 @@ export default function EventPopup({ event, onOpen, onClose }) {
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`Show details for ${event.title}`}
+        accessibilityLabel={`Vis detaljer om ${event.title}`}
         style={({ pressed }) => [styles.content, pressed && styles.pressed]}
       >
         {event.imageUrl ? (
@@ -62,7 +62,7 @@ export default function EventPopup({ event, onOpen, onClose }) {
       <Pressable
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel="Close"
+        accessibilityLabel="Luk"
         hitSlop={spacing.sm}
         style={styles.close}
       >

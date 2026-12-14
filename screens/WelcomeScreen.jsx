@@ -41,13 +41,13 @@ export default function WelcomeScreen({
       <ScrollView style={styles.overlay} contentContainerStyle={styles.content}>
         {/* Toppen: app-navn */}
         <View>
-          <Text style={styles.city}>COPENHAGEN</Text>
+          <Text style={styles.city}>KØBENHAVN</Text>
           <Text style={styles.title}>Event Finder</Text>
         </View>
 
         {/* Bunden: knapper */}
         <View>
-          <Text style={styles.tagline}>What are you interested in?</Text>
+          <Text style={styles.tagline}>Vælg kategorier</Text>
 
           {categories.map((category) => {
             const selected = selectedCategories.includes(category.id);
@@ -76,7 +76,7 @@ export default function WelcomeScreen({
 
           <TouchableOpacity style={styles.button} onPress={onNext}>
             <Text style={styles.buttonText}>
-              {selectedCategories.length ? "Explore map" : "Show all events"}
+              {selectedCategories.length ? "Vis kort" : "Vis alle events"}
             </Text>
           </TouchableOpacity>
         </View>

@@ -138,7 +138,7 @@ export default function EventMap({ events, onSelectEvent, onPressMap }) {
       <Pressable
         onPress={recenter}
         accessibilityRole="button"
-        accessibilityLabel="Center map on my location"
+        accessibilityLabel="Centrér kortet på min position"
         style={({ pressed }) => [styles.recenter, pressed && styles.pressed]}
       >
         <Image source={LOCATE} style={styles.locateIcon} />

@@ -51,7 +51,7 @@ export default function FavoritesScreen() {
     try {
       await logout();
     } catch {
-      Alert.alert("Could not log out", "Please try again.");
+      Alert.alert("Kunne ikke logge ud", "Prøv igen.");
     }
   }
 
@@ -70,12 +70,12 @@ export default function FavoritesScreen() {
       >
         <View style={styles.titleRow}>
           <Text style={styles.title} accessibilityRole="header">
-            Saved
+            Gemte
           </Text>
           <Pressable
             onPress={() => setSettingsVisible(true)}
             accessibilityRole="button"
-            accessibilityLabel="Settings"
+            accessibilityLabel="Indstillinger"
             style={({ pressed }) => [
               styles.settingsButton,
               pressed && styles.pressed,
@@ -106,8 +106,6 @@ function SavedEvents() {
 
   return (
     <>
-      <Text style={styles.subtitle}>Good finds, kept for later.</Text>
-
       <View style={styles.search}>
         <Ionicons
           name="search-outline"
@@ -117,7 +115,7 @@ function SavedEvents() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search your saved events"
+          placeholder="Søg i gemte events"
           placeholderTextColor={colors.inkMuted}
           returnKeyType="search"
           clearButtonMode="while-editing"
@@ -126,11 +124,11 @@ function SavedEvents() {
       </View>
 
       <View style={styles.sectionRow}>
-        <Text style={styles.sectionTitle}>All saved</Text>
-        <Text style={styles.sortLabel}>Recently saved</Text>
+        <Text style={styles.sectionTitle}>Alle gemte</Text>
+        <Text style={styles.sortLabel}>Senest gemt</Text>
       </View>
       {favorites.length === 0 ? (
-        <EmptyState title="No saved events yet" />
+        <EmptyState title="Du har ikke gemt nogen events endnu." />
       ) : (
         <View style={styles.list}>
           {favorites.map((place, index) => (
@@ -179,12 +177,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
-  },
-  subtitle: {
-    marginTop: spacing.xs,
-    fontFamily: fonts.regular,
-    fontSize: fontSizes.bodyLg,
-    color: colors.inkMuted,
   },
   search: {
     marginTop: spacing.lg,

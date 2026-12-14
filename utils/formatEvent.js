@@ -1,21 +1,21 @@
 // Small helpers for showing an event's data as text.
 
-// Turns `startsAt` (a Firestore date) into e.g. "Fri 18 Dec, 20:00".
+// Turns `startsAt` (a Firestore date) into e.g. "fre. 18. dec. kl. 20.00".
 export function formatEventTime(startsAt) {
   if (!startsAt) return "";
   const date = startsAt.toDate();
 
-  const day = date.toLocaleDateString("en-GB", {
+  const day = date.toLocaleDateString("da-DK", {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
-  const time = date.toLocaleTimeString("en-GB", {
+  const time = date.toLocaleTimeString("da-DK", {
     hour: "2-digit",
     minute: "2-digit",
   });
 
-  return `${day}, ${time}`;
+  return `${day} kl. ${time}`;
 }
 
 // Billetto usually removes the HTML from descriptions before we get them. Headings, list items

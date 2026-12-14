@@ -79,20 +79,20 @@ export default function SettingsSheet({ visible, onClose, user, onLogout }) {
 
   const sections = [
     {
-      title: "PREFERENCES",
+      title: "GENERELT",
       rows: [
-        { label: "Notifications", onPress: openPhoneSettings },
+        { label: "Notifikationer", onPress: openPhoneSettings },
         {
-          label: "Location services",
-          value: locationOn === null ? null : locationOn ? "On" : "Off",
+          label: "Lokalitetstjenester",
+          value: locationOn === null ? null : locationOn ? "Til" : "Fra",
           onPress: openPhoneSettings,
         },
-        { label: "Language", value: "English" },
+        { label: "Sprog", value: "Dansk" },
       ],
     },
     {
-      title: "SUPPORT",
-      rows: [{ label: "Help center" }, { label: "Privacy" }],
+      title: "HJÆLP",
+      rows: [{ label: "Hjælpecenter" }, { label: "Privatliv" }],
     },
   ];
 
@@ -115,7 +115,7 @@ export default function SettingsSheet({ visible, onClose, user, onLogout }) {
           style={StyleSheet.absoluteFill}
           onPress={close}
           accessibilityRole="button"
-          accessibilityLabel="Close settings"
+          accessibilityLabel="Luk indstillinger"
         />
       </Animated.View>
 
@@ -133,14 +133,14 @@ export default function SettingsSheet({ visible, onClose, user, onLogout }) {
       >
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
-            Settings
+            Indstillinger
           </Text>
           <Pressable
             onPress={close}
             accessibilityRole="button"
             hitSlop={spacing.md}
           >
-            <Text style={styles.done}>Done</Text>
+            <Text style={styles.done}>Færdig</Text>
           </Pressable>
         </View>
 
@@ -164,14 +164,14 @@ export default function SettingsSheet({ visible, onClose, user, onLogout }) {
 
           {user && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>ACCOUNT</Text>
+              <Text style={styles.sectionTitle}>KONTO</Text>
               <View style={styles.list}>
                 {user.email && (
                   <Text selectable style={styles.email}>
                     {user.email}
                   </Text>
                 )}
-                <SettingsRow label="Log out" destructive onPress={onLogout} />
+                <SettingsRow label="Log ud" destructive onPress={onLogout} />
               </View>
             </View>
           )}

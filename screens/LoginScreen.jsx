@@ -18,16 +18,15 @@ import {
 import { login, register, resetPassword } from "../services/authService";
 
 const errors = {
-  "auth/invalid-email": "Enter a valid email address.",
-  "auth/invalid-credential": "Incorrect email or password.",
-  "auth/wrong-password": "Incorrect email or password.",
-  "auth/user-not-found": "Incorrect email or password.",
-  "auth/email-already-in-use": "This email is already in use. Try logging in.",
-  "auth/weak-password":
-    "Choose a stronger password with at least 6 characters.",
-  "auth/network-request-failed":
-    "Check your internet connection and try again.",
-  "auth/too-many-requests": "Too many attempts. Please try again later.",
+  "auth/invalid-email": "Indtast en gyldig e-mailadresse.",
+  "auth/invalid-credential": "Forkert e-mailadresse eller adgangskode.",
+  "auth/wrong-password": "Forkert e-mailadresse eller adgangskode.",
+  "auth/user-not-found": "Forkert e-mailadresse eller adgangskode.",
+  "auth/email-already-in-use":
+    "E-mailadressen er allerede i brug. Prøv at logge ind.",
+  "auth/weak-password": "Vælg en stærkere adgangskode med mindst 6 tegn.",
+  "auth/network-request-failed": "Tjek din internetforbindelse, og prøv igen.",
+  "auth/too-many-requests": "For mange forsøg. Prøv igen senere.",
 };
 
 export default function LoginScreen() {
@@ -42,9 +41,9 @@ export default function LoginScreen() {
 
   const registering = mode === "register";
   const resetting = mode === "reset";
-  let buttonText = "Log in";
-  if (registering) buttonText = "Create account";
-  if (resetting) buttonText = "Send reset link";
+  let buttonText = "Log ind";
+  if (registering) buttonText = "Opret konto";
+  if (resetting) buttonText = "Send link";
 
   function changeMode(nextMode) {
     setMode(nextMode);
@@ -58,7 +57,7 @@ export default function LoginScreen() {
   function showResetConfirmation() {
     changeMode("login");
     setMessage(
-      "If this email has a password account, check your inbox for a reset link.",
+      "Hvis du har en konto med denne e-mailadresse og en adgangskode, får du et link til at nulstille adgangskoden.",
     );
   }
 
@@ -67,10 +66,10 @@ export default function LoginScreen() {
     setError("");
     setMessage("");
     const address = email.trim();
-    if (!address) return setError("Enter your email address.");
-    if (!resetting && !password) return setError("Enter your password.");
+    if (!address) return setError("Indtast din e-mailadresse.");
+    if (!resetting && !password) return setError("Indtast din adgangskode.");
     if (registering && password !== confirmation)
-      return setError("Passwords do not match.");
+      return setError("Adgangskoderne er ikke ens.");
 
     setBusy(true);
     try {
@@ -86,7 +85,7 @@ export default function LoginScreen() {
       if (resetting && err.code === "auth/user-not-found") {
         showResetConfirmation();
       } else {
-        setError(errors[err.code] || "Something went wrong. Please try again.");
+        setError(errors[err.code] || "Der opstod en fejl. Prøv igen.");
       }
     } finally {
       setBusy(false);
@@ -96,25 +95,24 @@ export default function LoginScreen() {
   return (
     <View>
       {mode === "login" && (
-        <Text style={styles.intro}>
-          Log in to save events and find them here later.
-        </Text>
+        <Text style={styles.intro}>Log ind for at gemme events.</Text>
       )}
-      {registering && <Text style={styles.heading}>Create an account</Text>}
+      {registering && <Text style={styles.heading}>Opret konto</Text>}
       {resetting && (
         <>
-          <Text style={styles.heading}>Reset password</Text>
+          <Text style={styles.heading}>Nulstil adgangskode</Text>
           <Text style={styles.intro}>
-            Enter your email address to receive a reset link.
+            Indtast din e-mailadresse for at få et link til at nulstille din
+            adgangskode.
           </Text>
         </>
       )}
 
-      <Text style={styles.label}>Email address</Text>
+      <Text style={styles.label}>E-mailadresse</Text>
       <TextInput
         style={[styles.field, styles.input]}
-        accessibilityLabel="Email address"
-        placeholder="you@example.com"
+        accessibilityLabel="E-mailadresse"
+        placeholder="navn@example.com"
         placeholderTextColor={colors.inkSoft}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -127,12 +125,12 @@ export default function LoginScreen() {
 
       {!resetting && (
         <>
-          <Text style={styles.label}>Password</Text>
+          <Text style={styles.label}>Adgangskode</Text>
           <View style={styles.field}>
             <TextInput
               style={[styles.input, styles.password]}
-              accessibilityLabel="Password"
-              placeholder="Enter your password"
+              accessibilityLabel="Adgangskode"
+              placeholder="Indtast din adgangskode"
               placeholderTextColor={colors.inkSoft}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
@@ -146,7 +144,7 @@ export default function LoginScreen() {
               onPress={() => setShowPassword(!showPassword)}
               style={styles.show}
             >
-              <Text style={styles.link}>{showPassword ? "Hide" : "Show"}</Text>
+              <Text style={styles.link}>{showPassword ? "Skjul" : "Vis"}</Text>
             </Pressable>
           </View>
         </>
@@ -154,10 +152,10 @@ export default function LoginScreen() {
 
       {registering && (
         <>
-          <Text style={styles.label}>Confirm password</Text>
+          <Text style={styles.label}>Gentag adgangskode</Text>
           <TextInput
             style={[styles.field, styles.input]}
-            accessibilityLabel="Confirm password"
+            accessibilityLabel="Gentag adgangskode"
             secureTextEntry={!showPassword}
             autoCapitalize="none"
             autoComplete="new-password"
@@ -175,7 +173,7 @@ export default function LoginScreen() {
           onPress={() => changeMode("reset")}
           style={styles.forgot}
         >
-          <Text style={styles.link}>Forgot password?</Text>
+          <Text style={styles.link}>Glemt adgangskode?</Text>
         </Pressable>
       )}
       {error !== "" && (
@@ -200,7 +198,7 @@ export default function LoginScreen() {
 
       <View style={styles.footer}>
         {mode === "login" && (
-          <Text style={styles.intro}>Don’t have an account?</Text>
+          <Text style={styles.intro}>Har du ingen konto?</Text>
         )}
         <Pressable
           accessibilityRole="button"
@@ -209,7 +207,7 @@ export default function LoginScreen() {
           onPress={() => changeMode(mode === "login" ? "register" : "login")}
         >
           <Text style={styles.link}>
-            {mode === "login" ? "Create an account" : "Back to login"}
+            {mode === "login" ? "Opret konto" : "Tilbage til login"}
           </Text>
         </Pressable>
       </View>
