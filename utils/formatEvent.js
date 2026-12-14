@@ -40,9 +40,15 @@ export function toPlainText(text) {
       // "Kl. 21Koncert", "2026Time" → new line after the number
       .replace(/(\d)(?=[A-ZÆØÅ][a-zæøå])/g, "$1\n")
       // "toRaise", "påLygten" → short words are mid-sentence, so they only need a space
-      .replace(/(^|[^a-zA-ZæøåÆØÅ\d])([a-zæøåéü]{2,3})(?=[A-ZÆØÅ][a-zæøå])/gm, "$1$2 ")
+      .replace(
+        /(^|[^a-zA-ZæøåÆØÅ\d])([a-zæøåéü]{2,3})(?=[A-ZÆØÅ][a-zæøå])/gm,
+        "$1$2 ",
+      )
       // "løgForret", "respekteresFor" → a longer word glued to a capitalized word is a new line
-      .replace(/(^|[^a-zA-ZæøåÆØÅ\d])([a-zæøåéü]{4,})(?=[A-ZÆØÅ][a-zæøå])/gm, "$1$2\n")
+      .replace(
+        /(^|[^a-zA-ZæøåÆØÅ\d])([a-zæøåéü]{4,})(?=[A-ZÆØÅ][a-zæøå])/gm,
+        "$1$2\n",
+      )
       // "BestillingBestil", "AfhentningAlle" → a long capitalized heading glued to the next word.
       // Short ones like "SpeedDating" and "MobilePay" are names, so they are left alone.
       .replace(/([A-ZÆØÅ][a-zæøå]{8,})(?=[A-ZÆØÅ][a-zæøå])/g, "$1\n")

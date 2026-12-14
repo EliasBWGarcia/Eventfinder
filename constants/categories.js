@@ -51,7 +51,8 @@ const FALLBACK_CATEGORY = {
 // Takes a Billetto category, e.g. "music", and returns the app category.
 export function getCategory(billettoCategory) {
   return (
-    categories.find((category) => category.billetto.includes(billettoCategory)) ??
-    FALLBACK_CATEGORY
+    categories.find((category) =>
+      category.billetto.includes(billettoCategory),
+    ) ?? FALLBACK_CATEGORY
   );
 }

@@ -19,7 +19,15 @@ import { listenToAuth, logout } from "../services/authService";
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
 import EmptyState from "../components/favorites/EmptyState";
 import SettingsSheet from "../components/settings/SettingsSheet";
-import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  spacing,
+  radii,
+  iconSizes,
+  sizes,
+} from "../constants/theme";
 
 const SETTINGS_GEAR = require("../assets/settings/settings-gear.png");
 
@@ -52,7 +60,10 @@ export default function FavoritesScreen() {
       <StatusBar style="dark" />
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + spacing.xl },
+        ]}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -65,7 +76,10 @@ export default function FavoritesScreen() {
             onPress={() => setSettingsVisible(true)}
             accessibilityRole="button"
             accessibilityLabel="Settings"
-            style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.settingsButton,
+              pressed && styles.pressed,
+            ]}
           >
             <Image source={SETTINGS_GEAR} style={styles.settingsGear} />
           </Pressable>
@@ -95,7 +109,11 @@ function SavedEvents() {
       <Text style={styles.subtitle}>Good finds, kept for later.</Text>
 
       <View style={styles.search}>
-        <Ionicons name="search-outline" size={iconSizes.md} color={colors.inkMuted} />
+        <Ionicons
+          name="search-outline"
+          size={iconSizes.md}
+          color={colors.inkMuted}
+        />
         <TextInput
           value={query}
           onChangeText={setQuery}
@@ -116,7 +134,11 @@ function SavedEvents() {
       ) : (
         <View style={styles.list}>
           {favorites.map((place, index) => (
-            <SavedPlaceRow key={place.id} place={place} showDivider={index > 0} />
+            <SavedPlaceRow
+              key={place.id}
+              place={place}
+              showDivider={index > 0}
+            />
           ))}
         </View>
       )}

@@ -1,6 +1,12 @@
 import { View, Text, StyleSheet } from "react-native";
 
-import { colors, fonts, fontSizes, spacing, radii } from "../../constants/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  spacing,
+  radii,
+} from "../../constants/theme";
 
 export default function EmptyState({ title, message }) {
   return (

@@ -1,7 +1,21 @@
-import { View, Text, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import { Image } from "expo-image";
 
-import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../constants/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  spacing,
+  radii,
+  iconSizes,
+  sizes,
+} from "../constants/theme";
 
 // Icon and horizontal position of each tab, as a share of the screen width.
 // The keys must match the screen names in AppNavigator.jsx.
@@ -40,7 +54,10 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
 
           return (
             // Centers the tab on its position.
-            <View key={route.key} style={[styles.anchor, { left: width * tab.center }]}>
+            <View
+              key={route.key}
+              style={[styles.anchor, { left: width * tab.center }]}
+            >
               <Pressable
                 onPress={onPress}
                 accessibilityRole="tab"
@@ -54,7 +71,9 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
                   tintColor={focused ? colors.primary : colors.textMuted}
                   style={[styles.icon, focused && styles.activeIcon]}
                 />
-                <Text style={focused ? styles.activeLabel : styles.inactiveLabel}>
+                <Text
+                  style={focused ? styles.activeLabel : styles.inactiveLabel}
+                >
                   {label}
                 </Text>
               </Pressable>

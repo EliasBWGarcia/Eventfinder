@@ -1,7 +1,13 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 
-import { colors, fonts, fontSizes, spacing, sizes } from "../../constants/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  spacing,
+  sizes,
+} from "../../constants/theme";
 
 const CHEVRON = require("../../assets/settings/chevron.svg");
 const CHEVRON_WIDTH = 12;
@@ -22,7 +28,10 @@ export default function SettingsRow({
       accessibilityValue={value ? { text: value } : undefined}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Text style={[styles.label, destructive && styles.destructive]} numberOfLines={1}>
+      <Text
+        style={[styles.label, destructive && styles.destructive]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
       {value && <Text style={styles.value}>{value}</Text>}

@@ -37,11 +37,16 @@ export const syncEvents = onSchedule(
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const oldEvents = await db.collection("events").where("startsAt", "<", today).get();
+    const oldEvents = await db
+      .collection("events")
+      .where("startsAt", "<", today)
+      .get();
     for (const doc of oldEvents.docs) {
       await doc.ref.delete();
     }
 
-    console.log(`Saved ${relevantEvents.length} events. Deleted ${oldEvents.size} old events.`);
-  }
+    console.log(
+      `Saved ${relevantEvents.length} events. Deleted ${oldEvents.size} old events.`,
+    );
+  },
 );
