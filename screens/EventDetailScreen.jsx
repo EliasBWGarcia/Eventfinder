@@ -24,12 +24,19 @@ import {
   sizes,
 } from "../constants/theme";
 
+// How many lines of the description are shown before "Show more".
+const DESCRIPTION_LINES = 6;
+
 // Detail page for one event. Opened from the pop-up on the map with { eventId }.
 export default function EventDetailScreen({ route }) {
   const { eventId } = route.params;
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // Whether the whole description is shown.
+  const [expanded, setExpanded] = useState(false);
+  // How many lines the whole description takes up. Null until it has been measured.
+  const [lineCount, setLineCount] = useState(null);
 
   // Get the event from Firestore when the page opens.
   useEffect(() => {
@@ -112,7 +119,33 @@ export default function EventDetailScreen({ route }) {
 
         {/* K10: the bookmark button goes here. K12: the note field for saved events. */}
 
-        {!!description && <Text style={styles.description}>{description}</Text>}
+        {!!description && (
+          <>
+            {/* The first render shows all lines, so we can count them. After that it is cut to
+                DESCRIPTION_LINES unless the user has pressed "Show more". */}
+            <Text
+              style={styles.description}
+              numberOfLines={expanded || lineCount === null ? undefined : DESCRIPTION_LINES}
+              onTextLayout={(e) => {
+                if (lineCount === null) setLineCount(e.nativeEvent.lines.length);
+              }}
+            >
+              {description}
+            </Text>
+
+            {/* Only descriptions that are actually cut get the button. */}
+            {lineCount > DESCRIPTION_LINES && (
+              <Pressable
+                onPress={() => setExpanded(!expanded)}
+                accessibilityRole="button"
+                hitSlop={spacing.sm}
+                style={styles.moreButton}
+              >
+                <Text style={styles.moreText}>{expanded ? "Show less" : "Show more"}</Text>
+              </Pressable>
+            )}
+          </>
+        )}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -192,6 +225,15 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.bodyLg,
     lineHeight: fontSizes.bodyLg * 1.5,
     color: colors.inkMuted,
+  },
+  moreButton: {
+    alignSelf: "flex-start",
+    marginTop: spacing.sm,
+  },
+  moreText: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSizes.bodyLg,
+    color: colors.primary,
   },
   footer: {
     padding: spacing.lg,
