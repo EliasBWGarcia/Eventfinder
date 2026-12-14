@@ -15,6 +15,7 @@ import LoginScreen from "./screens/LoginScreen";
 export default function App() {
   // Which screen to show: "welcome", "login" or "app" (the map and tabs).
   const [screen, setScreen] = useState("welcome");
+  const [selectedCategories, setSelectedCategories] = useState([]);
 
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -29,7 +30,11 @@ export default function App() {
   return (
     <SafeAreaProvider>
       {screen === "welcome" && (
-        <WelcomeScreen onNext={() => setScreen("login")} />
+        <WelcomeScreen
+          selectedCategories={selectedCategories}
+          setSelectedCategories={setSelectedCategories}
+          onNext={() => setScreen("app")}
+        />
       )}
 
       {screen === "login" && (
@@ -41,7 +46,10 @@ export default function App() {
 
       {screen === "app" && (
         <NavigationContainer>
-          <AppNavigator onLogout={() => setScreen("login")} />
+          <AppNavigator
+            selectedCategories={selectedCategories}
+            onLogout={() => setScreen("login")}
+          />
         </NavigationContainer>
       )}
     </SafeAreaProvider>
