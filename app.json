@@ -17,9 +17,6 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "plugins": [
-      "expo-image",
-      "expo-font"
-    ]
+    "plugins": ["expo-image", "expo-font"]
   }
 }

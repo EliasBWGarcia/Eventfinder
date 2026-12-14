@@ -125,9 +125,12 @@ export default function EventDetailScreen({ route }) {
                 DESCRIPTION_LINES unless the user has pressed "Show more". */}
             <Text
               style={styles.description}
-              numberOfLines={expanded || lineCount === null ? undefined : DESCRIPTION_LINES}
+              numberOfLines={
+                expanded || lineCount === null ? undefined : DESCRIPTION_LINES
+              }
               onTextLayout={(e) => {
-                if (lineCount === null) setLineCount(e.nativeEvent.lines.length);
+                if (lineCount === null)
+                  setLineCount(e.nativeEvent.lines.length);
               }}
             >
               {description}
@@ -141,7 +144,9 @@ export default function EventDetailScreen({ route }) {
                 hitSlop={spacing.sm}
                 style={styles.moreButton}
               >
-                <Text style={styles.moreText}>{expanded ? "Show less" : "Show more"}</Text>
+                <Text style={styles.moreText}>
+                  {expanded ? "Show less" : "Show more"}
+                </Text>
               </Pressable>
             )}
           </>

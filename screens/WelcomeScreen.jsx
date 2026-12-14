@@ -13,10 +13,16 @@ import { categories } from "../constants/categories";
 const WHITE_TEXT = "#FFFFF7";
 const DARK_GREEN = "#213D34";
 
-export default function WelcomeScreen({ onNext, selectedCategories, setSelectedCategories }) {
+export default function WelcomeScreen({
+  onNext,
+  selectedCategories,
+  setSelectedCategories,
+}) {
   function toggleCategory(id) {
     if (selectedCategories.includes(id)) {
-      setSelectedCategories(selectedCategories.filter((categoryId) => categoryId !== id));
+      setSelectedCategories(
+        selectedCategories.filter((categoryId) => categoryId !== id),
+      );
     } else {
       setSelectedCategories([...selectedCategories, id]);
     }
@@ -51,10 +57,15 @@ export default function WelcomeScreen({ onNext, selectedCategories, setSelectedC
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: selected }}
                 accessibilityLabel={category.label}
-                style={[styles.categoryButton, selected && styles.selectedCategory]}
+                style={[
+                  styles.categoryButton,
+                  selected && styles.selectedCategory,
+                ]}
                 onPress={() => toggleCategory(category.id)}
               >
-                <View style={[styles.iconBox, { backgroundColor: category.tint }]}>
+                <View
+                  style={[styles.iconBox, { backgroundColor: category.tint }]}
+                >
                   <Icon source={category.listIcon} style={styles.icon} />
                 </View>
                 <Text style={styles.categoryText}>{category.label}</Text>

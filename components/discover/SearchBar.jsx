@@ -1,7 +1,15 @@
 import { View, TextInput, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 
-import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../../constants/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  spacing,
+  radii,
+  iconSizes,
+  sizes,
+} from "../../constants/theme";
 
 const SEARCH = require("../../assets/discover/search.svg");
 

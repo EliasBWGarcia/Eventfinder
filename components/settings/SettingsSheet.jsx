@@ -15,7 +15,14 @@ import * as Location from "expo-location";
 
 import SettingsRow from "./SettingsRow";
 import appConfig from "../../app.json";
-import { colors, fonts, fontSizes, spacing, radii, sizes } from "../../constants/theme";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  spacing,
+  radii,
+  sizes,
+} from "../../constants/theme";
 
 // Width from the Figma design.
 const SHEET_WIDTH_RATIO = 341 / 402;
@@ -56,7 +63,8 @@ export default function SettingsSheet({ visible, onClose, user, onLogout }) {
 
   // Only react to drags to the right, so taps still work.
   const swipeToClose = PanResponder.create({
-    onMoveShouldSetPanResponder: (_, { dx, dy }) => dx > spacing.sm && Math.abs(dx) > Math.abs(dy),
+    onMoveShouldSetPanResponder: (_, { dx, dy }) =>
+      dx > spacing.sm && Math.abs(dx) > Math.abs(dy),
     onPanResponderMove: (_, { dx }) => {
       progress.setValue(1 - Math.max(dx, 0) / sheetWidth);
     },
@@ -127,7 +135,11 @@ export default function SettingsSheet({ visible, onClose, user, onLogout }) {
           <Text style={styles.title} accessibilityRole="header">
             Settings
           </Text>
-          <Pressable onPress={close} accessibilityRole="button" hitSlop={spacing.md}>
+          <Pressable
+            onPress={close}
+            accessibilityRole="button"
+            hitSlop={spacing.md}
+          >
             <Text style={styles.done}>Done</Text>
           </Pressable>
         </View>
@@ -154,7 +166,11 @@ export default function SettingsSheet({ visible, onClose, user, onLogout }) {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>ACCOUNT</Text>
               <View style={styles.list}>
-                {user.email && <Text selectable style={styles.email}>{user.email}</Text>}
+                {user.email && (
+                  <Text selectable style={styles.email}>
+                    {user.email}
+                  </Text>
+                )}
                 <SettingsRow label="Log out" destructive onPress={onLogout} />
               </View>
             </View>

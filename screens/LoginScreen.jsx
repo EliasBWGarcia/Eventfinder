@@ -1,6 +1,20 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { colors, fonts, fontSizes, radii, sizes, spacing } from "../constants/theme";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import {
+  colors,
+  fonts,
+  fontSizes,
+  radii,
+  sizes,
+  spacing,
+} from "../constants/theme";
 import { login, register, resetPassword } from "../services/authService";
 
 const errors = {
@@ -9,8 +23,10 @@ const errors = {
   "auth/wrong-password": "Incorrect email or password.",
   "auth/user-not-found": "Incorrect email or password.",
   "auth/email-already-in-use": "This email is already in use. Try logging in.",
-  "auth/weak-password": "Choose a stronger password with at least 6 characters.",
-  "auth/network-request-failed": "Check your internet connection and try again.",
+  "auth/weak-password":
+    "Choose a stronger password with at least 6 characters.",
+  "auth/network-request-failed":
+    "Check your internet connection and try again.",
   "auth/too-many-requests": "Too many attempts. Please try again later.",
 };
 
@@ -41,7 +57,9 @@ export default function LoginScreen() {
 
   function showResetConfirmation() {
     changeMode("login");
-    setMessage("If this email has a password account, check your inbox for a reset link.");
+    setMessage(
+      "If this email has a password account, check your inbox for a reset link.",
+    );
   }
 
   async function submit() {
@@ -51,7 +69,8 @@ export default function LoginScreen() {
     const address = email.trim();
     if (!address) return setError("Enter your email address.");
     if (!resetting && !password) return setError("Enter your password.");
-    if (registering && password !== confirmation) return setError("Passwords do not match.");
+    if (registering && password !== confirmation)
+      return setError("Passwords do not match.");
 
     setBusy(true);
     try {
@@ -77,13 +96,17 @@ export default function LoginScreen() {
   return (
     <View>
       {mode === "login" && (
-        <Text style={styles.intro}>Log in to save events and find them here later.</Text>
+        <Text style={styles.intro}>
+          Log in to save events and find them here later.
+        </Text>
       )}
       {registering && <Text style={styles.heading}>Create an account</Text>}
       {resetting && (
         <>
           <Text style={styles.heading}>Reset password</Text>
-          <Text style={styles.intro}>Enter your email address to receive a reset link.</Text>
+          <Text style={styles.intro}>
+            Enter your email address to receive a reset link.
+          </Text>
         </>
       )}
 
@@ -176,7 +199,9 @@ export default function LoginScreen() {
       </Pressable>
 
       <View style={styles.footer}>
-        {mode === "login" && <Text style={styles.intro}>Don’t have an account?</Text>}
+        {mode === "login" && (
+          <Text style={styles.intro}>Don’t have an account?</Text>
+        )}
         <Pressable
           accessibilityRole="button"
           disabled={busy}
@@ -226,10 +251,26 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.subhead,
   },
   password: { flex: 1 },
-  show: { minHeight: sizes.touchTarget, justifyContent: "center", paddingHorizontal: spacing.md },
-  forgot: { alignSelf: "flex-end", justifyContent: "center", minHeight: sizes.touchTarget },
-  link: { fontFamily: fonts.semibold, color: colors.primary, fontSize: fontSizes.bodyLg },
-  error: { marginTop: spacing.sm, color: colors.danger, fontFamily: fonts.medium },
+  show: {
+    minHeight: sizes.touchTarget,
+    justifyContent: "center",
+    paddingHorizontal: spacing.md,
+  },
+  forgot: {
+    alignSelf: "flex-end",
+    justifyContent: "center",
+    minHeight: sizes.touchTarget,
+  },
+  link: {
+    fontFamily: fonts.semibold,
+    color: colors.primary,
+    fontSize: fontSizes.bodyLg,
+  },
+  error: {
+    marginTop: spacing.sm,
+    color: colors.danger,
+    fontFamily: fonts.medium,
+  },
   button: {
     marginTop: spacing.md,
     backgroundColor: colors.primary,
@@ -238,6 +279,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  buttonText: { color: colors.surface, fontSize: fontSizes.callout, fontFamily: fonts.semibold },
+  buttonText: {
+    color: colors.surface,
+    fontSize: fontSizes.callout,
+    fontFamily: fonts.semibold,
+  },
   footer: { marginTop: spacing.xl, alignItems: "center" },
 });
