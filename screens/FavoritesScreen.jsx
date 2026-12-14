@@ -1,10 +1,21 @@
-import { useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import LoginScreen from "./LoginScreen";
+import { listenToAuth, logout } from "../services/authService";
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
 import EmptyState from "../components/favorites/EmptyState";
 import SettingsSheet from "../components/settings/SettingsSheet";
@@ -13,12 +24,28 @@ import { colors, fonts, fontSizes, spacing, radii, iconSizes, sizes } from "../c
 const SETTINGS_GEAR = require("../assets/settings/settings-gear.png");
 
 // Saved tab.
-export default function FavoritesScreen({ onLogout }) {
+export default function FavoritesScreen() {
   const insets = useSafeAreaInsets();
-  const [query, setQuery] = useState("");
   const [settingsVisible, setSettingsVisible] = useState(false);
-  // TODO: load from Firebase.
-  const favorites = [];
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = listenToAuth((currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  async function handleLogout() {
+    setSettingsVisible(false);
+    try {
+      await logout();
+    } catch {
+      Alert.alert("Could not log out", "Please try again.");
+    }
+  }
 
   return (
     <View style={styles.screen}>
@@ -26,6 +53,7 @@ export default function FavoritesScreen({ onLogout }) {
 
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl }]}
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -42,45 +70,57 @@ export default function FavoritesScreen({ onLogout }) {
             <Image source={SETTINGS_GEAR} style={styles.settingsGear} />
           </Pressable>
         </View>
-        <Text style={styles.subtitle}>Good finds, kept for later.</Text>
-
-        <View style={styles.search}>
-          <Ionicons name="search-outline" size={iconSizes.md} color={colors.inkMuted} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search your saved places"
-            placeholderTextColor={colors.inkMuted}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-            style={styles.searchInput}
-          />
-        </View>
-
-        <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>All saved</Text>
-          <Text style={styles.sortLabel}>Recently saved</Text>
-        </View>
-        {favorites.length === 0 ? (
-          <EmptyState
-            title="No saved places yet"
-            message="Tap the bookmark on a place to keep it here for later."
-          />
-        ) : (
-          <View style={styles.list}>
-            {favorites.map((place, index) => (
-              <SavedPlaceRow key={place.id} place={place} showDivider={index > 0} />
-            ))}
-          </View>
-        )}
+        {loading && <ActivityIndicator color={colors.primary} />}
+        {!loading && !user && <LoginScreen />}
+        {user && <SavedEvents />}
       </ScrollView>
 
       <SettingsSheet
         visible={settingsVisible}
         onClose={() => setSettingsVisible(false)}
-        onLogout={onLogout}
+        user={user}
+        onLogout={handleLogout}
       />
     </View>
+  );
+}
+
+function SavedEvents() {
+  const [query, setQuery] = useState("");
+  // TODO: load from Firebase.
+  const favorites = [];
+
+  return (
+    <>
+      <Text style={styles.subtitle}>Good finds, kept for later.</Text>
+
+      <View style={styles.search}>
+        <Ionicons name="search-outline" size={iconSizes.md} color={colors.inkMuted} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search your saved events"
+          placeholderTextColor={colors.inkMuted}
+          returnKeyType="search"
+          clearButtonMode="while-editing"
+          style={styles.searchInput}
+        />
+      </View>
+
+      <View style={styles.sectionRow}>
+        <Text style={styles.sectionTitle}>All saved</Text>
+        <Text style={styles.sortLabel}>Recently saved</Text>
+      </View>
+      {favorites.length === 0 ? (
+        <EmptyState title="No saved events yet" />
+      ) : (
+        <View style={styles.list}>
+          {favorites.map((place, index) => (
+            <SavedPlaceRow key={place.id} place={place} showDivider={index > 0} />
+          ))}
+        </View>
+      )}
+    </>
   );
 }
 

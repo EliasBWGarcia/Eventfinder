@@ -1,206 +1,243 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { login } from "../services/authService.js"
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { colors, fonts, fontSizes, radii, sizes, spacing } from "../constants/theme";
+import { login, register, resetPassword } from "../services/authService";
 
-// Farver fra Figma-designet
-const WHITE_TEXT = "#FFFFF7";
-const BLUE = "#245C85";
-const PLACEHOLDER = "#657563";
-const INPUT_BORDER = "#E6E8DE";
+const errors = {
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/invalid-credential": "Incorrect email or password.",
+  "auth/wrong-password": "Incorrect email or password.",
+  "auth/user-not-found": "Incorrect email or password.",
+  "auth/email-already-in-use": "This email is already in use. Try logging in.",
+  "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+  "auth/network-request-failed": "Check your internet connection and try again.",
+  "auth/too-many-requests": "Too many attempts. Please try again later.",
+};
 
-export default function LoginScreen({ onLogin, onBack }) {
-  // Styrer om password vises eller skjules ("Show"-knappen)
+export default function LoginScreen() {
+  const [mode, setMode] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [passwordText, setPasswordText] = useState("")
-  const [emailText, setEmailText] = useState("")
-  const insets = useSafeAreaInsets();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-  async function handleLogin() {
+  const registering = mode === "register";
+  const resetting = mode === "reset";
+  let buttonText = "Log in";
+  if (registering) buttonText = "Create account";
+  if (resetting) buttonText = "Send reset link";
+
+  function changeMode(nextMode) {
+    setMode(nextMode);
+    setPassword("");
+    setConfirmation("");
+    setShowPassword(false);
+    setError("");
+    setMessage("");
+  }
+
+  function showResetConfirmation() {
+    changeMode("login");
+    setMessage("If this email has a password account, check your inbox for a reset link.");
+  }
+
+  async function submit() {
+    if (busy) return;
+    setError("");
+    setMessage("");
+    const address = email.trim();
+    if (!address) return setError("Enter your email address.");
+    if (!resetting && !password) return setError("Enter your password.");
+    if (registering && password !== confirmation) return setError("Passwords do not match.");
+
+    setBusy(true);
     try {
-      await login(emailText, passwordText)
-      onLogin()
+      if (resetting) {
+        await resetPassword(address);
+        showResetConfirmation();
+      } else if (registering) {
+        await register(address, password);
+      } else {
+        await login(address, password);
+      }
     } catch (err) {
-      console.log("Login failed:", err.message)
+      if (resetting && err.code === "auth/user-not-found") {
+        showResetConfirmation();
+      } else {
+        setError(errors[err.code] || "Something went wrong. Please try again.");
+      }
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
-    <View style={styles.background}>
-      {/* Baggrundsbillede bag alt indhold */}
-      <Image
-        source={require("../assets/login-background.png")}
-        style={styles.image}
-        resizeMode="cover"
+    <View>
+      {mode === "login" && (
+        <Text style={styles.intro}>Log in to save events and find them here later.</Text>
+      )}
+      {registering && <Text style={styles.heading}>Create an account</Text>}
+      {resetting && (
+        <>
+          <Text style={styles.heading}>Reset password</Text>
+          <Text style={styles.intro}>Enter your email address to receive a reset link.</Text>
+        </>
+      )}
+
+      <Text style={styles.label}>Email address</Text>
+      <TextInput
+        style={[styles.field, styles.input]}
+        accessibilityLabel="Email address"
+        placeholder="you@example.com"
+        placeholderTextColor={colors.inkSoft}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        editable={!busy}
+        value={email}
+        onChangeText={setEmail}
       />
 
-      {/* Mørkt lag oven på billedet, så teksten er lettere at læse */}
-      <View style={styles.overlay}>
-        {/* Tilbage-pil til welcome-skærmen */}
-        <TouchableOpacity
-          style={[styles.backButton, { top: insets.top + 8 }]}
-          onPress={onBack}
-        >
-          <Ionicons name="chevron-back" size={26} color={WHITE_TEXT} />
-        </TouchableOpacity>
+      {!resetting && (
+        <>
+          <Text style={styles.label}>Password</Text>
+          <View style={styles.field}>
+            <TextInput
+              style={[styles.input, styles.password]}
+              accessibilityLabel="Password"
+              placeholder="Enter your password"
+              placeholderTextColor={colors.inkSoft}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoComplete={registering ? "new-password" : "current-password"}
+              editable={!busy}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setShowPassword(!showPassword)}
+              style={styles.show}
+            >
+              <Text style={styles.link}>{showPassword ? "Hide" : "Show"}</Text>
+            </Pressable>
+          </View>
+        </>
+      )}
 
-        {/* Overskrift */}
-        <Text style={styles.title}>Welcome back</Text>
-        <Text style={styles.subtitle}>Your saved places. Your kind of day.</Text>
-
-        {/* Email */}
-        <Text style={styles.label}>Email address</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="you@example.com"
-          placeholderTextColor={PLACEHOLDER}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          onChangeText={setEmailText}
-          value={emailText}
-        />
-
-        {/* Password */}
-        <Text style={styles.label}>Password</Text>
-        <View style={styles.input}>
+      {registering && (
+        <>
+          <Text style={styles.label}>Confirm password</Text>
           <TextInput
-            style={styles.passwordInput}
-            placeholder="Enter your password"
-            placeholderTextColor={PLACEHOLDER}
+            style={[styles.field, styles.input]}
+            accessibilityLabel="Confirm password"
             secureTextEntry={!showPassword}
-            onChangeText={setPasswordText}
-            value={passwordText}
+            autoCapitalize="none"
+            autoComplete="new-password"
+            editable={!busy}
+            value={confirmation}
+            onChangeText={setConfirmation}
           />
-          <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            <Text style={styles.showText}>{showPassword ? "Hide" : "Show"}</Text>
-          </TouchableOpacity>
-        </View>
+        </>
+      )}
 
-        <TouchableOpacity style={styles.forgotButton}>
-          <Text style={styles.forgotText}>Forgot password?</Text>
-        </TouchableOpacity>
+      {mode === "login" && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={() => changeMode("reset")}
+          style={styles.forgot}
+        >
+          <Text style={styles.link}>Forgot password?</Text>
+        </Pressable>
+      )}
+      {error !== "" && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      )}
+      {message !== "" && <Text style={styles.intro}>{message}</Text>}
 
-        {/* Log ind-knap */}
-        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-          <Text style={styles.loginText}>Log in</Text>
-        </TouchableOpacity>
+      <Pressable
+        accessibilityRole="button"
+        disabled={busy}
+        style={styles.button}
+        onPress={submit}
+      >
+        {busy ? (
+          <ActivityIndicator color={colors.surface} />
+        ) : (
+          <Text style={styles.buttonText}>{buttonText}</Text>
+        )}
+      </Pressable>
 
-        {/* Opret konto */}
-        <View style={styles.separator} />
-        <Text style={styles.newText}>New around here?</Text>
-        <TouchableOpacity>
-          <Text style={styles.createText}>Create an account</Text>
-        </TouchableOpacity>
+      <View style={styles.footer}>
+        {mode === "login" && <Text style={styles.intro}>Don’t have an account?</Text>}
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy}
+          style={styles.show}
+          onPress={() => changeMode(mode === "login" ? "register" : "login")}
+        >
+          <Text style={styles.link}>
+            {mode === "login" ? "Create an account" : "Back to login"}
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
+  intro: {
+    marginTop: spacing.xs,
+    fontFamily: fonts.regular,
+    fontSize: fontSizes.bodyLg,
+    color: colors.inkMuted,
   },
-  image: {
-    position: "absolute",
-    width: "100%",
-    height: "100%",
-  },
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(6, 26, 20, 0.6)",
-    paddingHorizontal: 20,
-    paddingTop: 160,
-  },
-  backButton: {
-    position: "absolute",
-    left: 12,
-    padding: 8,
-    opacity: 0.8,
-  },
-  title: {
-    color: WHITE_TEXT,
-    fontSize: 29,
-    fontWeight: "600",
-  },
-  subtitle: {
-    color: WHITE_TEXT,
-    fontSize: 12,
-    marginTop: 9,
-    marginBottom: 46,
+  heading: {
+    marginTop: spacing.lg,
+    fontFamily: fonts.semibold,
+    fontSize: fontSizes.title3,
+    color: colors.ink,
   },
   label: {
-    color: WHITE_TEXT,
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 10,
+    marginTop: spacing.xl,
+    marginBottom: spacing.sm,
+    fontFamily: fonts.medium,
+    fontSize: fontSizes.bodyLg,
+    color: colors.ink,
   },
-  input: {
-    height: 54,
-    backgroundColor: "white",
-    borderWidth: 1,
-    borderColor: INPUT_BORDER,
-    borderRadius: 16,
-    paddingHorizontal: 15,
-    fontSize: 13,
-    marginBottom: 23,
+  field: {
     flexDirection: "row",
     alignItems: "center",
+    backgroundColor: colors.fill,
+    borderRadius: radii.s,
   },
-  passwordInput: {
-    flex: 1,
-    fontSize: 13,
+  input: {
+    paddingHorizontal: spacing.md,
+    minHeight: sizes.inputHeight,
+    color: colors.ink,
+    fontFamily: fonts.regular,
+    fontSize: fontSizes.subhead,
   },
-  showText: {
-    color: BLUE,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  forgotButton: {
-    alignSelf: "flex-end",
-    marginTop: -7,
-  },
-  forgotText: {
-    color: WHITE_TEXT,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  loginButton: {
-    height: 52,
-    backgroundColor: BLUE,
-    borderRadius: 26,
+  password: { flex: 1 },
+  show: { minHeight: sizes.touchTarget, justifyContent: "center", paddingHorizontal: spacing.md },
+  forgot: { alignSelf: "flex-end", justifyContent: "center", minHeight: sizes.touchTarget },
+  link: { fontFamily: fonts.semibold, color: colors.primary, fontSize: fontSizes.bodyLg },
+  error: { marginTop: spacing.sm, color: colors.danger, fontFamily: fonts.medium },
+  button: {
+    marginTop: spacing.md,
+    backgroundColor: colors.primary,
+    borderRadius: radii.s,
+    minHeight: sizes.button,
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 21,
   },
-  loginText: {
-    color: "white",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  separator: {
-    height: 1,
-    backgroundColor: "rgba(255, 255, 247, 0.35)",
-    marginTop: 32,
-    marginBottom: 20,
-  },
-  newText: {
-    color: WHITE_TEXT,
-    fontSize: 12,
-    textAlign: "center",
-    marginBottom: 8,
-  },
-  createText: {
-    color: WHITE_TEXT,
-    fontSize: 12,
-    fontWeight: "600",
-    textAlign: "center",
-  },
+  buttonText: { color: colors.surface, fontSize: fontSizes.callout, fontFamily: fonts.semibold },
+  footer: { marginTop: spacing.xl, alignItems: "center" },
 });
