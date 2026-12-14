@@ -37,7 +37,10 @@ export default function App() {
 
       {screen === "app" && (
         <NavigationContainer>
-          <AppNavigator selectedCategories={selectedCategories} />
+          <AppNavigator
+            selectedCategories={selectedCategories}
+            setSelectedCategories={setSelectedCategories}
+          />
         </NavigationContainer>
       )}
     </SafeAreaProvider>

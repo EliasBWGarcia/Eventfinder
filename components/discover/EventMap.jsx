@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   recenter: {
     position: "absolute",
     right: spacing.lg,
-    bottom: spacing.lg,
+    top: spacing.lg,
     width: sizes.touchTarget,
     height: sizes.touchTarget,
     borderRadius: radii.full,
