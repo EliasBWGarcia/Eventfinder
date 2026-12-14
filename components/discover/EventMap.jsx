@@ -104,8 +104,8 @@ export default function EventMap({ events, onSelectEvent, onPressMap }) {
         showsMyLocationButton={false}
         showsCompass={false}
         toolbarEnabled={false}
-        showsPointsOfInterests={false}
-        showsBuildings={false}
+        showsPointsOfInterests={true}
+        showsBuildings={true}
         customMapStyle={QUIET_MAP_STYLE}
         onPress={(e) => {
           // On iOS the map also gets the press when a marker is pressed. Ignore that one.
