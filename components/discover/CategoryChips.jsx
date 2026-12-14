@@ -34,7 +34,7 @@ export default function CategoryChips({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
     >
-      {/* "All" clears the selection, so every event is shown, also those outside the five categories. */}
+      {/* "Alle" clears the selection, so every event is shown, also those outside the five categories. */}
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: allSelected }}
@@ -46,7 +46,7 @@ export default function CategoryChips({
         ]}
       >
         <Text style={[styles.label, allSelected && styles.allSelectedLabel]}>
-          All
+          Alle
         </Text>
       </Pressable>
 
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   // Selected categories are filled with their own color (set in the code above).
-  // "All" is filled with the primary color instead.
+  // "Alle" is filled with the primary color instead.
   allSelectedChip: {
     borderColor: colors.primary,
     backgroundColor: colors.primary,

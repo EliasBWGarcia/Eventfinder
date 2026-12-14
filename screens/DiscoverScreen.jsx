@@ -19,7 +19,7 @@ import {
   shadows,
 } from "../constants/theme";
 
-const CITY = "Copenhagen";
+const CITY = "København";
 
 // The start of the half hour a time is in, in minutes after midnight. E.g. 16:45 → 990 (16:30).
 function toHalfHour(date) {
@@ -135,7 +135,7 @@ export default function DiscoverScreen({
         {error && (
           <View style={styles.message}>
             <Text style={styles.messageText}>
-              Could not load events. Check your connection.
+              Kunne ikke hente events. Tjek din internetforbindelse.
             </Text>
           </View>
         )}
@@ -144,8 +144,8 @@ export default function DiscoverScreen({
           <View style={styles.message}>
             <Text style={styles.messageText}>
               {events.length
-                ? "No events match your filters."
-                : "No events right now."}
+                ? "Ingen events passer til dine filtre."
+                : "Der er ingen events lige nu."}
             </Text>
           </View>
         )}

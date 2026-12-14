@@ -5,21 +5,21 @@ import { colors } from "./theme";
 export const categories = [
   {
     id: "food_drink",
-    label: "Eat & drink",
+    label: "Mad og drikke",
     listIcon: require("../assets/categories/stop-coffee.svg"),
     tint: colors.tintCoffee,
     billetto: ["food_drink"],
   },
   {
     id: "music",
-    label: "Music",
+    label: "Musik",
     listIcon: require("../assets/categories/stop-music.svg"),
     tint: colors.tintMusic,
     billetto: ["music"],
   },
   {
     id: "culture",
-    label: "Culture",
+    label: "Kultur",
     listIcon: require("../assets/categories/stop-art.svg"),
     tint: colors.tintCulture,
     billetto: ["performing_arts", "community"],
@@ -33,7 +33,7 @@ export const categories = [
   },
   {
     id: "outdoors",
-    label: "Outdoors",
+    label: "Friluftsliv",
     listIcon: require("../assets/categories/stop-leaf.svg"),
     tint: colors.tintOutdoors,
     billetto: ["travel"],
@@ -43,7 +43,7 @@ export const categories = [
 // Used for all other Billetto categories.
 const FALLBACK_CATEGORY = {
   id: "other",
-  label: "Event",
+  label: "Andet",
   listIcon: require("../assets/categories/stop-art.svg"),
   tint: colors.highlight,
 };

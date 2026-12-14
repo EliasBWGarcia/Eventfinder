@@ -13,7 +13,7 @@ export default function TimeSlider({ minutes, onChangeMinutes }) {
 
   return (
     <View>
-      <Text style={styles.label}>On at {label}</Text>
+      <Text style={styles.label}>I dag kl. {label}</Text>
       <Slider
         value={minutes}
         onValueChange={onChangeMinutes}
@@ -23,7 +23,7 @@ export default function TimeSlider({ minutes, onChangeMinutes }) {
         minimumTrackTintColor={colors.primary}
         maximumTrackTintColor={colors.border}
         thumbTintColor={colors.primary}
-        accessibilityLabel={`On at ${label}`}
+        accessibilityLabel={`I dag kl. ${label}`}
       />
     </View>
   );

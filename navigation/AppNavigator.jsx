@@ -16,7 +16,7 @@ export default function AppNavigator({
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{ headerShown: false }}
     >
-      <Tab.Screen name="Map">
+      <Tab.Screen name="Map" options={{ title: "Kort" }}>
         {() => (
           <MapStack
             selectedCategories={selectedCategories}
@@ -24,7 +24,11 @@ export default function AppNavigator({
           />
         )}
       </Tab.Screen>
-      <Tab.Screen name="Saved" component={FavoritesScreen} />
+      <Tab.Screen
+        name="Saved"
+        options={{ title: "Gemte" }}
+        component={FavoritesScreen}
+      />
     </Tab.Navigator>
   );
 }

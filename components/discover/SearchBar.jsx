@@ -20,7 +20,7 @@ export default function SearchBar({ value, onChangeText }) {
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        placeholder="What are you in the mood for?"
+        placeholder="Søg efter events"
         placeholderTextColor={colors.textMuted}
         returnKeyType="search"
         style={styles.input}

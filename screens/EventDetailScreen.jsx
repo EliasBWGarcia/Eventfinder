@@ -24,7 +24,7 @@ import {
   sizes,
 } from "../constants/theme";
 
-// How many lines of the description are shown before "Show more".
+// How many lines of the description are shown before "Vis mere".
 const DESCRIPTION_LINES = 6;
 
 // Detail page for one event. Opened from the pop-up on the map with { eventId }.
@@ -74,8 +74,8 @@ export default function EventDetailScreen({ route }) {
       <View style={styles.center}>
         <Text style={styles.message}>
           {error
-            ? "Could not load the event. Check your connection."
-            : "This event is no longer available."}
+            ? "Kunne ikke hente eventet. Tjek din internetforbindelse."
+            : "Eventet er ikke længere tilgængeligt."}
         </Text>
       </View>
     );
@@ -122,7 +122,7 @@ export default function EventDetailScreen({ route }) {
         {!!description && (
           <>
             {/* The first render shows all lines, so we can count them. After that it is cut to
-                DESCRIPTION_LINES unless the user has pressed "Show more". */}
+                DESCRIPTION_LINES unless the user has pressed "Vis mere". */}
             <Text
               style={styles.description}
               numberOfLines={
@@ -145,7 +145,7 @@ export default function EventDetailScreen({ route }) {
                 style={styles.moreButton}
               >
                 <Text style={styles.moreText}>
-                  {expanded ? "Show less" : "Show more"}
+                  {expanded ? "Vis mindre" : "Vis mere"}
                 </Text>
               </Pressable>
             )}
@@ -159,7 +159,7 @@ export default function EventDetailScreen({ route }) {
           accessibilityRole="link"
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Text style={styles.buttonText}>Get tickets on Billetto</Text>
+          <Text style={styles.buttonText}>Se billetter på Billetto</Text>
           <Ionicons
             name="open-outline"
             size={iconSizes.sm}
