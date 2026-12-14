@@ -10,10 +10,8 @@ import {
 } from "@expo-google-fonts/inter";
 import AppNavigator from "./navigation/AppNavigator";
 import WelcomeScreen from "./screens/WelcomeScreen";
-import LoginScreen from "./screens/LoginScreen";
 
 export default function App() {
-  // Which screen to show: "welcome", "login" or "app" (the map and tabs).
   const [screen, setScreen] = useState("welcome");
   const [selectedCategories, setSelectedCategories] = useState([]);
 
@@ -37,19 +35,9 @@ export default function App() {
         />
       )}
 
-      {screen === "login" && (
-        <LoginScreen
-          onLogin={() => setScreen("app")}
-          onBack={() => setScreen("welcome")}
-        />
-      )}
-
       {screen === "app" && (
         <NavigationContainer>
-          <AppNavigator
-            selectedCategories={selectedCategories}
-            onLogout={() => setScreen("login")}
-          />
+          <AppNavigator selectedCategories={selectedCategories} />
         </NavigationContainer>
       )}
     </SafeAreaProvider>

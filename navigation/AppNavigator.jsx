@@ -7,7 +7,7 @@ import TabBar from "./TabBar";
 
 const Tab = createBottomTabNavigator();
 
-export default function AppNavigator({ onLogout, selectedCategories }) {
+export default function AppNavigator({ selectedCategories }) {
   return (
     <Tab.Navigator
       tabBar={(props) => <TabBar {...props} />}
@@ -16,9 +16,7 @@ export default function AppNavigator({ onLogout, selectedCategories }) {
       <Tab.Screen name="Map">
         {() => <MapStack selectedCategories={selectedCategories} />}
       </Tab.Screen>
-      <Tab.Screen name="Saved">
-        {() => <FavoritesScreen onLogout={onLogout} />}
-      </Tab.Screen>
+      <Tab.Screen name="Saved" component={FavoritesScreen} />
     </Tab.Navigator>
   );
 }

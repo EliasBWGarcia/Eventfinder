@@ -25,7 +25,7 @@ const CLOSE_DISTANCE_RATIO = 0.3;
 const CLOSE_VELOCITY = 0.5;
 
 // Slides in from the right. Closes with Done, a tap outside, or a swipe right.
-export default function SettingsSheet({ visible, onClose, onLogout }) {
+export default function SettingsSheet({ visible, onClose, user, onLogout }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const sheetWidth = width * SHEET_WIDTH_RATIO;
@@ -73,7 +73,6 @@ export default function SettingsSheet({ visible, onClose, onLogout }) {
     {
       title: "PREFERENCES",
       rows: [
-        { label: "Account" },
         { label: "Notifications", onPress: openPhoneSettings },
         {
           label: "Location services",
@@ -151,9 +150,15 @@ export default function SettingsSheet({ visible, onClose, onLogout }) {
             </View>
           ))}
 
-          <View style={[styles.list, styles.section]}>
-            <SettingsRow label="Log out" destructive onPress={onLogout} />
-          </View>
+          {user && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>ACCOUNT</Text>
+              <View style={styles.list}>
+                {user.email && <Text selectable style={styles.email}>{user.email}</Text>}
+                <SettingsRow label="Log out" destructive onPress={onLogout} />
+              </View>
+            </View>
+          )}
         </View>
 
         <Text style={styles.version}>
@@ -217,6 +222,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     overflow: "hidden",
+  },
+  email: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    color: colors.inkMuted,
+    fontFamily: fonts.regular,
+    fontSize: fontSizes.bodyLg,
   },
   version: {
     textAlign: "center",
