@@ -39,6 +39,7 @@ Sådan ser et dokument ud i `events/{billettoId}`. `toEvent()` i `functions/toEv
 | `imageUrl` | tekst eller `null` | `image_link` |
 | `category` | tekst, fx `"music"` | `categorization.category` |
 | `startsAt` | Firestore-dato | `startdate` |
+| `endsAt` | Firestore-dato | `enddate`. Mangler den, er det `startsAt` + 3 timer |
 | `location.name` | tekst | `location.location_name` |
 | `location.latitude` | tal eller `null` | `location.coordinates.latitude` |
 | `location.longitude` | tal eller `null` | `location.coordinates.longitude` |
@@ -100,6 +101,7 @@ Fordelingen følger de tildelinger, der allerede stod på GitHub (login til Elia
    - Brug `location.subregion` eller en afgrænsning på koordinaterne.
 4. Skriv `toEvent()`, som omsætter Billettos felter til appens format:
    - `startdate` → `startsAt` (Firestore-dato)
+   - `enddate` → `endsAt` (Firestore-dato). Mangler den, bruges `startsAt` + 3 timer.
    - `image_link` → `imageUrl`
    - `categorization.category` → `category`
    - `location.location_name` → `location.name`
@@ -213,10 +215,13 @@ Fordelingen følger de tildelinger, der allerede stod på GitHub (login til Elia
 
 **Trin:**
 1. **Søgning (F5):** filtrér markørerne på titel, mens der skrives i `SearchBar`. Ingen forskel på store og små bogstaver.
-2. **Kategorier (F7):** lav en række kategori-knapper ud fra `constants/categories.js` (efter K14). Tryk vælger eller fravælger en kategori.
+2. **Kategorier (F7):** lav en række kategori-knapper ud fra `constants/categories.js` (efter K14). Tryk vælger eller fravælger en kategori. En "All"-knap viser alle events. Knapperne deler valget med velkomstskærmen.
 3. **Tids-slider (F8):**
-   - Den går fra kl. 00 til 23 i hele timer og starter på den aktuelle time.
-   - Vis kun events, hvis `startsAt` ligger i den valgte time.
+   - Den går fra kl. 00:00 til 23:30 i halve timer og gælder brugerens dag i dag.
+   - Den starter på den aktuelle halve time, når appen åbnes.
+   - Vis et event fra `startsAt` til `endsAt`, altså kun hvis det kører på det valgte tidspunkt. På den aktuelle halve time bruges det præcise klokkeslæt, ellers starten af den halve time (fx 19:30).
+   - Kræver `endsAt` i eventformatet (se K2 og "Appens eventformat").
+   - Kendt begrænsning: synkroniseringen (K2) henter og beholder kun events, der starter fra i dag. Events, der startede før i dag (over midnat eller over flere dage), kommer ikke med. Det tages op senere.
 4. Kombinér de tre filtre, så de virker samtidig.
 
 **Leverance:**
@@ -226,8 +231,9 @@ Fordelingen følger de tildelinger, der allerede stod på GitHub (login til Elia
 **Acceptkriterier:**
 - [ ] Når der skrives "jazz", vises kun events med "jazz" i titlen.
 - [ ] Når en kategori vælges, forsvinder alle andre kategorier fra kortet.
-- [ ] Slider på kl. 21 viser kun 21-events. Flyttes den til 22, skifter markørerne.
-- [ ] Ved åbning står slideren på den aktuelle time.
+- [ ] Slider på kl. 21 viser kun events, der kører kl. 21 i dag. Flyttes den til 22, skifter markørerne.
+- [ ] Et event fra 18 til 21 vises kl. 18, 19 og 20, men ikke kl. 21.
+- [ ] Ved åbning står slideren på den aktuelle halve time.
 
 ### K9 · Pop op og detaljeside for et event
 **Krav:** F3, F4 · **Ansvarlig:** Jacob · **Reviewer:** Elias · **Afhænger af:** K3 (kan startes med et testdokument)
