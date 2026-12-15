@@ -33,13 +33,13 @@ const BACK_CHEVRON = require("../assets/profile/back-chevron.svg");
 const CAMERA = require("../assets/profile/camera.svg");
 const PHOTO_SIZE = 92;
 const CAMERA_BADGE_SIZE = 30;
-// Square crop, and a smaller file so the upload is quick.
+// Kvadratisk beskæring og en mindre fil, så uploaden går hurtigt.
 const PICKER_OPTIONS = { allowsEditing: true, aspect: [1, 1], quality: 0.5 };
 
-// Account screen. The user can save their name and a profile photo.
+// Konto-skærm. Brugeren kan gemme sit navn og et profilbillede.
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  // The screen is only reachable from Settings, where the user is logged in.
+  // Skærmen kan kun åbnes fra Indstillinger, hvor brugeren er logget ind.
   const user = auth.currentUser;
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -47,7 +47,7 @@ export default function ProfileScreen({ navigation }) {
   const [photoUrl, setPhotoUrl] = useState(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
-  // Fill in the name and photo the user saved before.
+  // Udfyld det navn og billede, brugeren har gemt før.
   useEffect(() => {
     async function loadProfile() {
       try {
@@ -65,7 +65,7 @@ export default function ProfileScreen({ navigation }) {
     if (user) loadProfile();
   }, [user]);
 
-  // Pressing the photo lets the user choose between the camera and the album.
+  // Et tryk på billedet lader brugeren vælge mellem kameraet og albummet.
   function handlePhotoPress() {
     Alert.alert("Profilbillede", undefined, [
       { text: "Tag et billede", onPress: takePhoto },
@@ -88,7 +88,7 @@ export default function ProfileScreen({ navigation }) {
       const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);
       if (!result.canceled) savePhoto(result.assets[0].uri);
     } catch {
-      // For example in the iOS simulator, which has no camera.
+      // Fx i iOS-simulatoren, som ikke har et kamera.
       Alert.alert("Kameraet kunne ikke åbnes");
     }
   }
@@ -102,7 +102,7 @@ export default function ProfileScreen({ navigation }) {
     setUploadingPhoto(true);
     try {
       await uploadProfilePhoto(user.uid, imageUri);
-      // Show the photo from the phone right away, instead of downloading it again.
+      // Vis billedet fra telefonen med det samme i stedet for at hente det ned igen.
       setPhotoUrl(imageUri);
     } catch {
       Alert.alert("Kunne ikke gemme billedet", "Prøv igen.");
@@ -161,8 +161,8 @@ export default function ProfileScreen({ navigation }) {
             style={styles.photo}
           >
             {photoUrl ? (
-              // cachePolicy "none": the file name stays the same when the photo changes,
-              // so a cached copy could be the old photo.
+              // cachePolicy "none": filnavnet er det samme, når billedet skiftes,
+              // så en gemt kopi kunne være det gamle billede.
               <Image
                 source={photoUrl}
                 style={styles.photoImage}

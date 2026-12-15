@@ -1,4 +1,4 @@
-// Colors, fonts and sizes from the Figma design. Use these instead of hard-coded values.
+// Farver, skrifttyper og størrelser fra Figma-designet. Brug dem i stedet for faste værdier.
 
 export const colors = {
   background: "#fafaf5",
@@ -7,20 +7,20 @@ export const colors = {
   primary: "#245c85",
   text: "#213d34",
   textMuted: "#788077",
-  highlight: "#e9eed8", // active tab background
+  highlight: "#e9eed8", // baggrund på den aktive fane
 
-  // Used by Saved and Settings.
-  canvas: "#f7f8f4", // screen background
-  ink: "#202b28", // primary text
-  inkMuted: "#52605a", // secondary text
-  inkSoft: "#657563", // quiet helper text
-  line: "#daddd8", // dividers
-  rowDivider: "#e4e7e2", // list row dividers
-  danger: "#a52825", // Log out
-  overlay: "rgba(0, 0, 0, 0.35)", // behind the settings sheet
-  fill: "#e9ece7", // search fields
+  // Bruges af Gemte og Indstillinger.
+  canvas: "#f7f8f4", // skærmens baggrund
+  ink: "#202b28", // primær tekst
+  inkMuted: "#52605a", // sekundær tekst
+  inkSoft: "#657563", // diskret hjælpetekst
+  line: "#daddd8", // skillelinjer
+  rowDivider: "#e4e7e2", // skillelinjer mellem rækker i lister
+  danger: "#a52825", // Log ud
+  overlay: "rgba(0, 0, 0, 0.35)", // bag indstillingspanelet
+  fill: "#e9ece7", // søgefelter
 
-  // Behind category icons.
+  // Bag kategori-ikoner.
   tintCoffee: "#f2e5d7",
   tintMusic: "#dcebf5",
   tintOutdoors: "#e5ebcf",
@@ -28,7 +28,7 @@ export const colors = {
   tintFilm: "#f7e1e2",
 };
 
-// Inter, loaded in App.js.
+// Inter, indlæses i App.js.
 export const fonts = {
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",
@@ -67,7 +67,7 @@ export const radii = {
   lg: 14,
   xl: 16,
   sheet: 40,
-  full: 999, // pills and circles
+  full: 999, // piller og cirkler
 };
 
 export const iconSizes = {
@@ -77,7 +77,7 @@ export const iconSizes = {
 };
 
 export const sizes = {
-  touchTarget: 44, // minimum touch target
+  touchTarget: 44, // mindste trykflade
   inputHeight: 46,
   tabHeight: 39,
   activeTabMinWidth: 101,

@@ -24,23 +24,23 @@ import {
   sizes,
 } from "../constants/theme";
 
-// How many lines of the description are shown before "Vis mere".
+// Hvor mange linjer af beskrivelsen der vises før "Vis mere".
 const DESCRIPTION_LINES = 6;
 
-// Detail page for one event. Opened from the pop-up on the map with { eventId }.
+// Detaljeside for ét event. Åbnes fra pop op'en på kortet med { eventId }.
 export default function EventDetailScreen({ route }) {
   const { eventId } = route.params;
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  // Whether the whole description is shown.
+  // Om hele beskrivelsen vises.
   const [expanded, setExpanded] = useState(false);
-  // How many lines the whole description takes up. Null until it has been measured.
+  // Hvor mange linjer hele beskrivelsen fylder. Null, indtil den er målt.
   const [lineCount, setLineCount] = useState(null);
 
-  // Get the event from Firestore when the page opens.
+  // Hent eventet fra Firestore, når siden åbnes.
   useEffect(() => {
-    // Ignore the result if the page has closed.
+    // Ignorér resultatet, hvis siden er lukket.
     let active = true;
 
     async function loadEvent() {
@@ -117,12 +117,12 @@ export default function EventDetailScreen({ route }) {
           </View>
         )}
 
-        {/* K10: the bookmark button goes here. K12: the note field for saved events. */}
+        {/* K10: her kommer gem-knappen. K12: notefeltet til gemte events. */}
 
         {!!description && (
           <>
-            {/* The first render shows all lines, so we can count them. After that it is cut to
-                DESCRIPTION_LINES unless the user has pressed "Vis mere". */}
+            {/* Første gang vises alle linjer, så vi kan tælle dem. Derefter skæres den ned til
+                DESCRIPTION_LINES, medmindre brugeren har trykket på "Vis mere". */}
             <Text
               style={styles.description}
               numberOfLines={
@@ -136,7 +136,7 @@ export default function EventDetailScreen({ route }) {
               {description}
             </Text>
 
-            {/* Only descriptions that are actually cut get the button. */}
+            {/* Kun beskrivelser, der faktisk er skåret ned, får knappen. */}
             {lineCount > DESCRIPTION_LINES && (
               <Pressable
                 onPress={() => setExpanded(!expanded)}

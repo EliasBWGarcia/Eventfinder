@@ -1,6 +1,6 @@
-// Small helpers for showing an event's data as text.
+// Små hjælpefunktioner til at vise et events data som tekst.
 
-// Turns `startsAt` (a Firestore date) into e.g. "fre. 18. dec. kl. 20.00".
+// Laver `startsAt` (en Firestore-dato) om til fx "fre. 18. dec. kl. 20.00".
 export function formatEventTime(startsAt) {
   if (!startsAt) return "";
   const date = startsAt.toDate();
@@ -18,47 +18,47 @@ export function formatEventTime(startsAt) {
   return `${day} kl. ${time}`;
 }
 
-// Billetto usually removes the HTML from descriptions before we get them. Headings, list items
-// and paragraphs then lose their line breaks and get glued to the next word, e.g.
-// "BestillingBestil". Each rule below finds one kind of glue and puts the line break or space
-// back. If a description still has HTML, the first rules turn it into plain text.
+// Billetto fjerner som regel HTML fra beskrivelserne, før vi får dem. Overskrifter, listepunkter
+// og afsnit mister så deres linjeskift og bliver klistret sammen med næste ord, fx
+// "BestillingBestil". Hver regel nedenfor finder én slags sammenklistring og sætter linjeskiftet
+// eller mellemrummet tilbage. Har en beskrivelse stadig HTML, laver de første regler den om til ren tekst.
 export function toPlainText(text) {
   if (!text) return "";
   return (
     text
-      .replace(/<li[^>]*>/gi, "• ") // list item → bullet
-      .replace(/<\/p>/gi, "\n\n") // end of paragraph → blank line
-      .replace(/<br\s*\/?>|<\/(div|li|h[1-6])>/gi, "\n") // other blocks → new line
-      .replace(/<[^>]+>/g, "") // remove all other tags
+      .replace(/<li[^>]*>/gi, "• ") // listepunkt → punkttegn
+      .replace(/<\/p>/gi, "\n\n") // slut på afsnit → tom linje
+      .replace(/<br\s*\/?>|<\/(div|li|h[1-6])>/gi, "\n") // andre blokke → ny linje
+      .replace(/<[^>]+>/g, "") // fjern alle andre tags
       .replace(/&nbsp;/g, " ")
       .replace(/&amp;/g, "&")
-      .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)) // e.g. &#128197; → 📅
-      // "dessertvine.La Rocca", "nytårsmenu!Snack" → new line after the sentence
+      .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)) // fx &#128197; → 📅
+      // "dessertvine.La Rocca", "nytårsmenu!Snack" → ny linje efter sætningen
       .replace(/([a-zæøåéü]{2}[.!?])(?=[A-ZÆØÅ])/g, "$1\n")
-      // "(1810-1856)Ten String", "cocktails)Kl.00.00" → new line after the bracket
+      // "(1810-1856)Ten String", "cocktails)Kl.00.00" → ny linje efter parentesen
       .replace(/\)(?=[A-ZÆØÅ])/g, ")\n")
-      // "Kl. 21Koncert", "2026Time" → new line after the number
+      // "Kl. 21Koncert", "2026Time" → ny linje efter tallet
       .replace(/(\d)(?=[A-ZÆØÅ][a-zæøå])/g, "$1\n")
-      // "toRaise", "påLygten" → short words are mid-sentence, so they only need a space
+      // "toRaise", "påLygten" → korte ord står midt i en sætning, så de skal kun have et mellemrum
       .replace(
         /(^|[^a-zA-ZæøåÆØÅ\d])([a-zæøåéü]{2,3})(?=[A-ZÆØÅ][a-zæøå])/gm,
         "$1$2 ",
       )
-      // "løgForret", "respekteresFor" → a longer word glued to a capitalized word is a new line
+      // "løgForret", "respekteresFor" → et længere ord klistret til et ord med stort begyndelsesbogstav er en ny linje
       .replace(
         /(^|[^a-zA-ZæøåÆØÅ\d])([a-zæøåéü]{4,})(?=[A-ZÆØÅ][a-zæøå])/gm,
         "$1$2\n",
       )
-      // "BestillingBestil", "AfhentningAlle" → a long capitalized heading glued to the next word.
-      // Short ones like "SpeedDating" and "MobilePay" are names, so they are left alone.
+      // "BestillingBestil", "AfhentningAlle" → en lang overskrift med stort begyndelsesbogstav klistret til næste ord.
+      // Korte som "SpeedDating" og "MobilePay" er navne, så de får lov at være.
       .replace(/([A-ZÆØÅ][a-zæøå]{8,})(?=[A-ZÆØÅ][a-zæøå])/g, "$1\n")
-      // "Snack:Kammusling", "canapeer,blinis" → space after colon and comma
+      // "Snack:Kammusling", "canapeer,blinis" → mellemrum efter kolon og komma
       .replace(/([a-zæøå])([:,])(?=[a-zA-ZæøåÆØÅ])/g, "$1$2 ")
-      // Tabs, non-breaking spaces and double spaces → one normal space
+      // Tabulatorer, hårde mellemrum og dobbelte mellemrum → ét almindeligt mellemrum
       .replace(/[^\S\n]+/g, " ")
-      // No spaces at the start or end of a line
+      // Ingen mellemrum i starten eller slutningen af en linje
       .replace(/ *\n */g, "\n")
-      // At most one empty line in a row
+      // Højst én tom linje i træk
       .replace(/\n{3,}/g, "\n\n")
       .trim()
   );

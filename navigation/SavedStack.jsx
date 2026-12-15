@@ -5,7 +5,7 @@ import ProfileScreen from "../screens/ProfileScreen";
 
 const Stack = createNativeStackNavigator();
 
-// The Saved tab: the list first, and the profile screen on top of it.
+// Gemte-fanen: listen først og profilskærmen ovenpå.
 export default function SavedStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
