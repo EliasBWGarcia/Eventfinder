@@ -17,6 +17,16 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "plugins": ["expo-image", "expo-font"]
+    "plugins": [
+      "expo-image",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "EventFinder bruger dine billeder, så du kan vælge et profilbillede.",
+          "cameraPermission": "EventFinder bruger kameraet, så du kan tage et profilbillede."
+        }
+      ]
+    ]
   }
 }
