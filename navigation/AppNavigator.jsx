@@ -1,8 +1,8 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
-import FavoritesScreen from "../screens/FavoritesScreen";
 import MapStack from "./MapStack";
+import SavedStack from "./SavedStack";
 import TabBar from "./TabBar";
 
 const Tab = createBottomTabNavigator();
@@ -27,7 +27,7 @@ export default function AppNavigator({
       <Tab.Screen
         name="Saved"
         options={{ title: "Gemte" }}
-        component={FavoritesScreen}
+        component={SavedStack}
       />
     </Tab.Navigator>
   );
