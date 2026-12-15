@@ -57,6 +57,11 @@ export default function FavoritesScreen({ navigation }) {
     }
   }
 
+  // Favoritens id er eventets id, så detaljesiden kan hente eventet.
+  function handleOpenFavorite(eventId) {
+    navigation.navigate("EventDetail", { eventId });
+  }
+
   function handleOpenProfile() {
     setSettingsVisible(false);
     navigation.navigate("Profile");
@@ -97,6 +102,7 @@ export default function FavoritesScreen({ navigation }) {
           user={user}
           header={titleRow}
           contentStyle={contentStyle}
+          onOpenFavorite={handleOpenFavorite}
         />
       ) : (
         <ScrollView
@@ -126,7 +132,7 @@ export default function FavoritesScreen({ navigation }) {
 }
 
 // header er overskriften med tandhjulet fra FavoritesScreen.
-function SavedEvents({ user, header, contentStyle }) {
+function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
   const [query, setQuery] = useState("");
   // null, indtil den første liste er hentet.
   const [favorites, setFavorites] = useState(null);
@@ -168,7 +174,11 @@ function SavedEvents({ user, header, contentStyle }) {
             index === shownFavorites.length - 1 && styles.listItemLast,
           ]}
         >
-          <SavedPlaceRow place={item} showDivider={index > 0} />
+          <SavedPlaceRow
+            place={item}
+            onPress={() => onOpenFavorite(item.id)}
+            showDivider={index > 0}
+          />
         </View>
       )}
       ListHeaderComponent={
