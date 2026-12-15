@@ -33,7 +33,7 @@ export async function getCoordinates(address, apiKey) {
   if (address?.locationType !== "physical") return null;
   if (!address.street || !address.zip_code) return null;
 
-  // Floor numbers (e.g. "Jemtelandsgade 3, st.") are not part of the street address.
+  // Etage (fx "Jemtelandsgade 3, st.") er ikke en del af gadeadressen.
   const street = address.street.split(",")[0].trim();
   const params = new URLSearchParams({
     text: `${street}, ${address.zip_code} ${address.city ?? ""}`,
@@ -43,7 +43,7 @@ export async function getCoordinates(address, apiKey) {
     apiKey,
   });
 
-  // Keep the sequential loop below Geoapify's five requests per second.
+  // Hold løkken, der kører én ad gangen, under Geoapifys fem forespørgsler i sekundet.
   await wait(250);
   const response = await fetch(`${GEOAPIFY_URL}?${params}`, {
     signal: AbortSignal.timeout(5000),

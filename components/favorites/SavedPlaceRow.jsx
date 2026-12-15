@@ -13,10 +13,10 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// `place` is { id, title, category, location: { name } }, where `category` is Billetto's.
+// `place` er { id, title, category, location: { name } }, hvor `category` er Billettos.
 export default function SavedPlaceRow({ place, showDivider = false }) {
   const category = getCategory(place.category);
-  // "Eat & drink · Torvehallerne".
+  // Fx "Eat & drink · Torvehallerne".
   const info = [category.label, place.location?.name]
     .filter(Boolean)
     .join(" · ");

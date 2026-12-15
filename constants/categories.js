@@ -1,6 +1,6 @@
 import { colors } from "./theme";
 
-// Each category lists the names used by Billetto and the library.
+// Hver kategori viser de navne, som Billetto og bibliotekerne bruger.
 export const categories = [
   {
     id: "food_drink",
@@ -47,7 +47,7 @@ export const categories = [
   },
 ];
 
-// Used for all other categories.
+// Bruges til alle andre kategorier.
 const FALLBACK_CATEGORY = {
   id: "other",
   label: "Andet",
@@ -55,7 +55,7 @@ const FALLBACK_CATEGORY = {
   tint: colors.highlight,
 };
 
-// Takes a source category, e.g. "music", and returns the app category.
+// Tager en kategori fra kilden, fx "music", og returnerer appens kategori.
 export function getCategory(name) {
   return (
     categories.find((category) => category.names.includes(name)) ??

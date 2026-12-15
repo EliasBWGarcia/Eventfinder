@@ -17,17 +17,17 @@ import {
   sizes,
 } from "../constants/theme";
 
-// Icon and horizontal position of each tab, as a share of the screen width.
-// The keys must match the screen names in AppNavigator.jsx.
+// Ikon og vandret placering for hver fane, som en andel af skærmens bredde.
+// Nøglerne skal passe til skærmnavnene i AppNavigator.jsx.
 const TABS = {
   Map: { icon: require("../assets/tabs/tab-map.svg"), center: 1 / 4 },
   Saved: { icon: require("../assets/tabs/tab-saved.svg"), center: 3 / 4 },
 };
 
-// Bottom tab bar from the Figma design.
+// Fanebjælken i bunden fra Figma-designet.
 export default function TabBar({ state, descriptors, navigation, insets }) {
   const { width } = useWindowDimensions();
-  // Extra space on phones with a home indicator.
+  // Ekstra plads på telefoner med en hjem-indikator.
   const paddingBottom = insets.bottom > 0 ? spacing.xxl : spacing.md;
 
   return (
@@ -53,7 +53,7 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
           };
 
           return (
-            // Centers the tab on its position.
+            // Centrerer fanen på dens placering.
             <View
               key={route.key}
               style={[styles.anchor, { left: width * tab.center }]}

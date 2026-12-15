@@ -10,10 +10,16 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { auth } from "../services/firebase";
-import { getProfile, saveProfile } from "../services/profileService";
+import {
+  getProfile,
+  saveProfile,
+  uploadProfilePhoto,
+  getProfilePhotoUrl,
+} from "../services/profileService";
 import {
   colors,
   fonts,
@@ -27,28 +33,83 @@ const BACK_CHEVRON = require("../assets/profile/back-chevron.svg");
 const CAMERA = require("../assets/profile/camera.svg");
 const PHOTO_SIZE = 92;
 const CAMERA_BADGE_SIZE = 30;
+// Kvadratisk beskæring og en mindre fil, så uploaden går hurtigt.
+const PICKER_OPTIONS = { allowsEditing: true, aspect: [1, 1], quality: 0.5 };
 
-// Account screen. The user can save their first and last name to users/{uid}.
+// Konto-skærm. Brugeren kan gemme sit navn og et profilbillede.
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  // The screen is only reachable from Settings, where the user is logged in.
+  // Skærmen kan kun åbnes fra Indstillinger, hvor brugeren er logget ind.
   const user = auth.currentUser;
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
-  // Fill in the fields with the name the user saved before.
+  // Udfyld det navn og billede, brugeren har gemt før.
   useEffect(() => {
-    if (!user) return;
-    getProfile(user.uid)
-      .then((profile) => {
+    async function loadProfile() {
+      try {
+        const profile = await getProfile(user.uid);
         setFirstName(profile.firstName ?? "");
         setLastName(profile.lastName ?? "");
-      })
-      .catch(() => {
+        if (profile.photoFileName) {
+          setPhotoUrl(await getProfilePhotoUrl(profile.photoFileName));
+        }
+      } catch {
         Alert.alert("Kunne ikke hente din profil", "Prøv igen senere.");
-      });
+      }
+    }
+
+    if (user) loadProfile();
   }, [user]);
+
+  // Et tryk på billedet lader brugeren vælge mellem kameraet og albummet.
+  function handlePhotoPress() {
+    Alert.alert("Profilbillede", undefined, [
+      { text: "Tag et billede", onPress: takePhoto },
+      { text: "Vælg fra album", onPress: pickFromAlbum },
+      { text: "Annuller", style: "cancel" },
+    ]);
+  }
+
+  async function takePhoto() {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(
+        "Ingen adgang til kameraet",
+        "Du kan give adgang i telefonens indstillinger.",
+      );
+      return;
+    }
+
+    try {
+      const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);
+      if (!result.canceled) savePhoto(result.assets[0].uri);
+    } catch {
+      // Fx i iOS-simulatoren, som ikke har et kamera.
+      Alert.alert("Kameraet kunne ikke åbnes");
+    }
+  }
+
+  async function pickFromAlbum() {
+    const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
+    if (!result.canceled) savePhoto(result.assets[0].uri);
+  }
+
+  async function savePhoto(imageUri) {
+    setUploadingPhoto(true);
+    try {
+      await uploadProfilePhoto(user.uid, imageUri);
+      // Vis billedet fra telefonen med det samme i stedet for at hente det ned igen.
+      setPhotoUrl(imageUri);
+    } catch {
+      Alert.alert("Kunne ikke gemme billedet", "Prøv igen.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   async function handleSave() {
     setSaving(true);
@@ -92,14 +153,35 @@ export default function ProfileScreen({ navigation }) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.photoArea}>
-          <View style={styles.photo}>
-            <Ionicons name="person" size={44} color={colors.inkSoft} />
-            {/* K8: the camera button opens the camera or photo library. */}
+          <Pressable
+            onPress={handlePhotoPress}
+            disabled={uploadingPhoto || !user}
+            accessibilityRole="button"
+            accessibilityLabel="Skift profilbillede"
+            style={styles.photo}
+          >
+            {photoUrl ? (
+              // cachePolicy "none": filnavnet er det samme, når billedet skiftes,
+              // så en gemt kopi kunne være det gamle billede.
+              <Image
+                source={photoUrl}
+                style={styles.photoImage}
+                cachePolicy="none"
+              />
+            ) : (
+              <Ionicons name="person" size={44} color={colors.inkSoft} />
+            )}
             <View style={styles.cameraBadge}>
               <Image source={CAMERA} style={styles.cameraIcon} />
             </View>
-          </View>
-          <Text style={styles.photoText}>Tilføj et profilbillede</Text>
+          </Pressable>
+          <Text style={styles.photoText}>
+            {uploadingPhoto
+              ? "Gemmer billede…"
+              : photoUrl
+                ? "Skift profilbillede"
+                : "Tilføj et profilbillede"}
+          </Text>
         </View>
 
         <Text style={styles.label}>Fornavn</Text>
@@ -178,6 +260,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.fill,
+  },
+  photoImage: {
+    width: PHOTO_SIZE,
+    height: PHOTO_SIZE,
+    borderRadius: PHOTO_SIZE / 2,
   },
   cameraBadge: {
     position: "absolute",

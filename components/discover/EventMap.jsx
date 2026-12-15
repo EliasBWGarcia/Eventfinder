@@ -16,7 +16,7 @@ import {
 
 const LOCATE = require("../../assets/discover/locate.svg");
 
-// Central Copenhagen. Also used when location is denied.
+// Det centrale København. Bruges også, når adgang til placering er afvist.
 const CITY_REGION = {
   latitude: 55.6761,
   longitude: 12.5683,
@@ -24,7 +24,7 @@ const CITY_REGION = {
   longitudeDelta: 0.04,
 };
 
-// Closer zoom when centering on the user.
+// Tættere zoom, når kortet centreres på brugeren.
 const USER_ZOOM = {
   latitudeDelta: 0.012,
   longitudeDelta: 0.012,
@@ -32,8 +32,8 @@ const USER_ZOOM = {
 
 const ANIMATION_MS = 500;
 
-// Hides shops, restaurants, bus stops etc. on Android (Google Maps),
-// so only our own markers stand out. iOS uses showsPointsOfInterests instead.
+// Skjuler butikker, restauranter, busstoppesteder osv. på Android (Google Maps),
+// så kun vores egne markører skiller sig ud. iOS bruger i stedet showsPointsOfInterests.
 const QUIET_MAP_STYLE = [
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   {
@@ -43,17 +43,17 @@ const QUIET_MAP_STYLE = [
   },
 ];
 
-// Map of Copenhagen (Apple Maps on iOS, Google Maps on Android).
-// Shows a marker for each event that has coordinates.
-// onSelectEvent(event) is called when a marker is pressed, and onPressMap when the map itself is.
+// Kort over København (Apple Maps på iOS, Google Maps på Android).
+// Viser en markør for hvert event, der har koordinater.
+// onSelectEvent(event) kaldes, når der trykkes på en markør, og onPressMap, når der trykkes på selve kortet.
 export default function EventMap({ events, onSelectEvent, onPressMap }) {
   const mapRef = useRef(null);
-  // The user's position, or null if it isn't available.
+  // Brugerens position, eller null hvis den ikke er tilgængelig.
   const [location, setLocation] = useState(null);
 
-  // Ask for the user's position once.
+  // Spørg efter brugerens position én gang.
   useEffect(() => {
-    // Ignore the result if the screen has closed.
+    // Ignorér resultatet, hvis skærmen er lukket.
     let active = true;
 
     async function loadLocation() {
@@ -79,7 +79,7 @@ export default function EventMap({ events, onSelectEvent, onPressMap }) {
     };
   }, []);
 
-  // Move to the user once their position is known.
+  // Flyt kortet hen til brugeren, når positionen er kendt.
   useEffect(() => {
     if (location) {
       mapRef.current?.animateToRegion(
@@ -108,13 +108,13 @@ export default function EventMap({ events, onSelectEvent, onPressMap }) {
         showsBuildings={true}
         customMapStyle={QUIET_MAP_STYLE}
         onPress={(e) => {
-          // On iOS the map also gets the press when a marker is pressed. Ignore that one.
+          // På iOS får kortet også trykket, når der trykkes på en markør. Det tryk ignoreres.
           if (e.nativeEvent.action === "marker-press") return;
           onPressMap();
         }}
       >
         {events.map((event) => {
-          // Skip events without coordinates.
+          // Spring events uden koordinater over.
           if (
             event.location?.latitude == null ||
             event.location?.longitude == null

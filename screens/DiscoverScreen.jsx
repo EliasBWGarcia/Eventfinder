@@ -23,7 +23,7 @@ import {
 
 const CITY = "København";
 
-// Map tab.
+// Kort-fanen.
 export default function DiscoverScreen({
   navigation,
   selectedCategories,
@@ -35,10 +35,10 @@ export default function DiscoverScreen({
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  // The event whose pop-up is shown, or null.
+  // Det event, hvis pop op vises, eller null.
   const [selectedEvent, setSelectedEvent] = useState(null);
 
-  // Get the events once when the Map tab opens.
+  // Hent events én gang, når Kort-fanen åbnes.
   useEffect(() => {
     async function loadEvents() {
       try {
@@ -66,7 +66,7 @@ export default function DiscoverScreen({
   if (selectedPeriod.tomorrow) {
     periodStart.setDate(periodStart.getDate() + 1);
   } else if (selectedPeriod.weekend) {
-    // Sunday is 0, so its weekend started yesterday.
+    // Søndag er 0, så dens weekend startede i går.
     const weekday = periodStart.getDay();
     const daysUntilSaturday = weekday === 0 ? -1 : 6 - weekday;
     periodStart.setDate(periodStart.getDate() + daysUntilSaturday);
@@ -78,16 +78,16 @@ export default function DiscoverScreen({
   const search = query.trim().toLowerCase();
 
   const filteredEvents = events.filter((event) => {
-    // Search: the title must contain what is typed. Case is ignored.
+    // Søgning: titlen skal indeholde det, der er skrevet. Store og små bogstaver ignoreres.
     if (!event.title.toLowerCase().includes(search)) return false;
 
-    // Include events that overlap any part of the period.
+    // Medtag events, der overlapper en del af perioden.
     if (!event.startsAt || !event.endsAt) return false;
     const startsAt = event.startsAt.toDate();
     const endsAt = event.endsAt.toDate();
     if (startsAt >= periodEnd || endsAt <= periodStart) return false;
 
-    // Categories: no selected categories means all are shown.
+    // Kategorier: er ingen kategorier valgt, vises alle.
     if (selectedCategories.length === 0) return true;
     const category = getCategory(event.category);
     return selectedCategories.includes(category.id);
@@ -130,7 +130,7 @@ export default function DiscoverScreen({
           <EventPopup
             event={selectedEvent}
             onClose={() => setSelectedEvent(null)}
-            // Only the id is sent. The detail page gets the event itself.
+            // Kun id'et sendes med. Detaljesiden henter selv eventet.
             onOpen={() =>
               navigation.navigate("EventDetail", { eventId: selectedEvent.id })
             }
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   mapArea: {
     flex: 1,
   },
-  // Small box at the top of the map for loading, empty and error.
+  // Lille boks øverst på kortet til indlæsning, ingen events og fejl.
   message: {
     position: "absolute",
     top: spacing.lg,

@@ -22,7 +22,7 @@ export default function App() {
     Inter_700Bold,
   });
 
-  // Wait for the font before showing anything.
+  // Vent på skrifttypen, før der vises noget.
   if (!fontsLoaded) return null;
 
   return (
