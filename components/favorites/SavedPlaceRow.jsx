@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 
 import { getCategory } from "../../constants/categories";
+import { formatEventTime } from "../../utils/formatEvent";
 import {
   colors,
   fonts,
@@ -13,7 +14,8 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// `place` er { id, title, category, location: { name } }, hvor `category` er Billettos.
+// `place` er en favorit: { id, title, category, location: { name }, startsAt },
+// hvor `category` er kildens kategori, fx Billettos.
 export default function SavedPlaceRow({ place, showDivider = false }) {
   const category = getCategory(place.category);
   // Fx "Eat & drink · Torvehallerne".
@@ -37,6 +39,9 @@ export default function SavedPlaceRow({ place, showDivider = false }) {
           </Text>
           <Text style={styles.info} numberOfLines={1}>
             {info}
+          </Text>
+          <Text style={styles.info} numberOfLines={1}>
+            {formatEventTime(place.startsAt)}
           </Text>
         </View>
         <Ionicons name="bookmark" size={iconSizes.sm} color={colors.text} />

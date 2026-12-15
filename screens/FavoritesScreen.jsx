@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   View,
   Text,
   TextInput,
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import LoginScreen from "./LoginScreen";
 import { listenToAuth, logout } from "../services/authService";
+import { listenToFavorites } from "../services/favorites";
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
 import EmptyState from "../components/favorites/EmptyState";
 import SettingsSheet from "../components/settings/SettingsSheet";
@@ -60,39 +62,57 @@ export default function FavoritesScreen({ navigation }) {
     navigation.navigate("Profile");
   }
 
+  const contentStyle = [
+    styles.content,
+    { paddingTop: insets.top + spacing.xl },
+  ];
+
+  const titleRow = (
+    <View style={styles.titleRow}>
+      <Text style={styles.title} accessibilityRole="header">
+        Gemte
+      </Text>
+      <Pressable
+        onPress={() => setSettingsVisible(true)}
+        accessibilityRole="button"
+        accessibilityLabel="Indstillinger"
+        style={({ pressed }) => [
+          styles.settingsButton,
+          pressed && styles.pressed,
+        ]}
+      >
+        <Image source={SETTINGS_GEAR} style={styles.settingsGear} />
+      </Pressable>
+    </View>
+  );
+
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
 
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + spacing.xl },
-        ]}
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.titleRow}>
-          <Text style={styles.title} accessibilityRole="header">
-            Gemte
-          </Text>
-          <Pressable
-            onPress={() => setSettingsVisible(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Indstillinger"
-            style={({ pressed }) => [
-              styles.settingsButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Image source={SETTINGS_GEAR} style={styles.settingsGear} />
-          </Pressable>
-        </View>
-        {loading && <ActivityIndicator color={colors.primary} />}
-        {!loading && !user && <LoginScreen />}
-        {user && <SavedEvents />}
-      </ScrollView>
+      {/* Logget ind: favoritterne er en FlatList, som selv kan scrolle.
+          En FlatList må ikke ligge inde i en ScrollView, så login har sin egen ScrollView. */}
+      {user ? (
+        <SavedEvents
+          user={user}
+          header={titleRow}
+          contentStyle={contentStyle}
+        />
+      ) : (
+        <ScrollView
+          contentContainerStyle={contentStyle}
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {titleRow}
+          {loading ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <LoginScreen />
+          )}
+        </ScrollView>
+      )}
 
       <SettingsSheet
         visible={settingsVisible}
@@ -105,48 +125,84 @@ export default function FavoritesScreen({ navigation }) {
   );
 }
 
-function SavedEvents() {
+// header er overskriften med tandhjulet fra FavoritesScreen.
+function SavedEvents({ user, header, contentStyle }) {
   const [query, setQuery] = useState("");
-  // TODO: hent fra Firebase.
-  const favorites = [];
+  // null, indtil den første liste er hentet.
+  const [favorites, setFavorites] = useState(null);
+
+  // Lyt på favoritterne, så listen opdateres, så snart et event gemmes eller fjernes.
+  // Lytteren stoppes igen, når skærmen lukker, eller brugeren logger ud (så forsvinder SavedEvents).
+  useEffect(() => {
+    const unsubscribe = listenToFavorites(user.uid, setFavorites);
+    return unsubscribe;
+  }, [user.uid]);
+
+  // Søgning: titlen skal indeholde det, der er skrevet. Store og små bogstaver ignoreres.
+  // En tom søgning viser alle favoritter.
+  const search = query.trim().toLowerCase();
+  const shownFavorites = (favorites ?? []).filter((favorite) =>
+    favorite.title.toLowerCase().includes(search),
+  );
+
+  function renderEmpty() {
+    if (favorites === null) {
+      return <ActivityIndicator color={colors.primary} />;
+    }
+    if (favorites.length === 0) {
+      return <EmptyState title="Du har ikke gemt nogen events endnu." />;
+    }
+    return <EmptyState title="Ingen gemte events matcher din søgning." />;
+  }
 
   return (
-    <>
-      <View style={styles.search}>
-        <Ionicons
-          name="search-outline"
-          size={iconSizes.md}
-          color={colors.inkMuted}
-        />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Søg i gemte events"
-          placeholderTextColor={colors.inkMuted}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          style={styles.searchInput}
-        />
-      </View>
-
-      <View style={styles.sectionRow}>
-        <Text style={styles.sectionTitle}>Alle gemte</Text>
-        <Text style={styles.sortLabel}>Senest gemt</Text>
-      </View>
-      {favorites.length === 0 ? (
-        <EmptyState title="Du har ikke gemt nogen events endnu." />
-      ) : (
-        <View style={styles.list}>
-          {favorites.map((place, index) => (
-            <SavedPlaceRow
-              key={place.id}
-              place={place}
-              showDivider={index > 0}
-            />
-          ))}
+    <FlatList
+      data={shownFavorites}
+      keyExtractor={(favorite) => favorite.id}
+      renderItem={({ item, index }) => (
+        // Rækkerne sidder sammen i en hvid boks med runde hjørner øverst og nederst.
+        <View
+          style={[
+            styles.listItem,
+            index === 0 && styles.listItemFirst,
+            index === shownFavorites.length - 1 && styles.listItemLast,
+          ]}
+        >
+          <SavedPlaceRow place={item} showDivider={index > 0} />
         </View>
       )}
-    </>
+      ListHeaderComponent={
+        <>
+          {header}
+          <View style={styles.search}>
+            <Ionicons
+              name="search-outline"
+              size={iconSizes.md}
+              color={colors.inkMuted}
+            />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Søg i gemte events"
+              placeholderTextColor={colors.inkMuted}
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+              style={styles.searchInput}
+            />
+          </View>
+
+          <View style={styles.sectionRow}>
+            <Text style={styles.sectionTitle}>Alle gemte</Text>
+            <Text style={styles.sortLabel}>Senest gemt</Text>
+          </View>
+        </>
+      }
+      ListEmptyComponent={renderEmpty}
+      contentContainerStyle={contentStyle}
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    />
   );
 }
 
@@ -219,9 +275,16 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.inkMuted,
   },
-  list: {
+  listItem: {
     backgroundColor: colors.surface,
-    borderRadius: radii.xl,
     overflow: "hidden",
+  },
+  listItemFirst: {
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+  },
+  listItemLast: {
+    borderBottomLeftRadius: radii.xl,
+    borderBottomRightRadius: radii.xl,
   },
 });
