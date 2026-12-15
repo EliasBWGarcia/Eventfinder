@@ -32,7 +32,7 @@ import {
 const SETTINGS_GEAR = require("../assets/settings/settings-gear.png");
 
 // Saved tab.
-export default function FavoritesScreen() {
+export default function FavoritesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [user, setUser] = useState(null);
@@ -53,6 +53,11 @@ export default function FavoritesScreen() {
     } catch {
       Alert.alert("Kunne ikke logge ud", "Prøv igen.");
     }
+  }
+
+  function handleOpenProfile() {
+    setSettingsVisible(false);
+    navigation.navigate("Profile");
   }
 
   return (
@@ -94,6 +99,7 @@ export default function FavoritesScreen() {
         onClose={() => setSettingsVisible(false)}
         user={user}
         onLogout={handleLogout}
+        onOpenProfile={handleOpenProfile}
       />
     </View>
   );
