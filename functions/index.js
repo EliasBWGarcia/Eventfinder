@@ -17,13 +17,13 @@ const geoapifyKey = defineSecret("GEOAPIFY_API_KEY");
 
 export const syncEvents = onSchedule(
   {
-    schedule: "0 6 * * *", // minute 0, hour 6, every day
+    schedule: "0 6 * * *", // minut 0, time 6, hver dag
     timeZone: "Europe/Copenhagen",
     timeoutSeconds: 300,
     secrets: [billettoKeypair, geoapifyKey],
   },
   async () => {
-    // Give both sources a chance to run before reporting a failure.
+    // Giv begge kilder en chance for at køre, før en fejl meldes.
     let failed = false;
 
     try {

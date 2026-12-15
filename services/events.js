@@ -1,11 +1,11 @@
-// Gets the events shown on the map from the "events" collection in Firestore.
-// syncEvents (functions/index.js) fills the collection every morning.
-// This is the only file in the app that talks to Firestore about events.
+// Henter de events, der vises på kortet, fra "events"-samlingen i Firestore.
+// syncEvents (functions/index.js) fylder samlingen hver morgen.
+// Det er den eneste fil i appen, der taler med Firestore om events.
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 
 import { db } from "./firebase";
 
-// Turns a Firestore document into an event object with its id.
+// Laver et Firestore-dokument om til et event-objekt med dets id.
 function toAppEvent(snapshot) {
   return { id: snapshot.id, ...snapshot.data() };
 }
@@ -15,7 +15,7 @@ export async function getEvents() {
   return snapshot.docs.map(toAppEvent);
 }
 
-// Gets one event by its id. Returns null if it doesn't exist (e.g. it is over).
+// Henter ét event ud fra dets id. Returnerer null, hvis det ikke findes (fx hvis det er overstået).
 export async function getEvent(eventId) {
   const snapshot = await getDoc(doc(db, "events", eventId));
   return snapshot.exists() ? toAppEvent(snapshot) : null;

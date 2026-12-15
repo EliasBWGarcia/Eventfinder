@@ -10,8 +10,8 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// A row of category buttons. Pressing one selects or deselects it.
-// No selected categories means that all events are shown.
+// En række kategori-knapper. Et tryk vælger eller fravælger en kategori.
+// Er ingen kategorier valgt, vises alle events.
 export default function CategoryChips({
   selectedCategories,
   setSelectedCategories,
@@ -34,7 +34,7 @@ export default function CategoryChips({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
     >
-      {/* "Alle" clears the selection, so every event is shown, also those outside the five categories. */}
+      {/* "Alle" rydder valget, så alle events vises, også dem uden for de fem kategorier. */}
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: allSelected }}
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   row: {
     gap: spacing.sm,
   },
-  // Not selected: quiet, white with a thin border and grey text.
+  // Ikke valgt: diskret, hvid med en tynd kant og grå tekst.
   chip: {
     height: sizes.searchHeight,
     justifyContent: "center",
@@ -91,8 +91,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  // Selected categories are filled with their own color (set in the code above).
-  // "Alle" is filled with the primary color instead.
+  // Valgte kategorier fyldes med deres egen farve (sættes i koden ovenfor).
+  // "Alle" fyldes i stedet med den primære farve.
   allSelectedChip: {
     borderColor: colors.primary,
     backgroundColor: colors.primary,
