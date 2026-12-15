@@ -1,6 +1,12 @@
 // Gemmer og fjerner brugerens favoritter i Firestore.
 // En favorit ligger i users/{uid}/favorites/{eventId}, så hver bruger kun ser sine egne.
-import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
+import {
+  deleteDoc,
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
 
 import { db } from "./firebase";
 
@@ -25,4 +31,10 @@ export function addFavorite(uid, event) {
 
 export function removeFavorite(uid, eventId) {
   return deleteDoc(favoriteRef(uid, eventId));
+}
+
+// True, hvis brugeren allerede har gemt eventet.
+export async function isFavorite(uid, eventId) {
+  const snapshot = await getDoc(favoriteRef(uid, eventId));
+  return snapshot.exists();
 }
