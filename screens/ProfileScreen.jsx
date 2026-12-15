@@ -24,7 +24,7 @@ const CAMERA = require("../assets/profile/camera.svg");
 const PHOTO_SIZE = 92;
 const CAMERA_BADGE_SIZE = 30;
 
-// Account screen from Figma. Only the UI: it is not connected to navigation or Firebase yet.
+// Account screen from Figma. Only the UI: it is not connected to Firebase yet.
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
