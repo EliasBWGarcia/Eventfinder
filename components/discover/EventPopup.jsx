@@ -15,8 +15,8 @@ import {
   shadows,
 } from "../../constants/theme";
 
-// Pop-up at the bottom of the map when a marker is pressed.
-// Shows title, time and place, and opens the detail page.
+// Pop op nederst på kortet, når der trykkes på en markør.
+// Viser titel, tid og sted og åbner detaljesiden.
 export default function EventPopup({ event, onOpen, onClose }) {
   const category = getCategory(event.category);
 
@@ -73,8 +73,8 @@ export default function EventPopup({ event, onOpen, onClose }) {
 }
 
 const styles = StyleSheet.create({
-  // Sits at the bottom of the map, just above the map logo and "Legal" link.
-  // Apple and Google require them to be visible.
+  // Sidder nederst på kortet, lige over kortets logo og "Legal"-linket.
+  // Apple og Google kræver, at de er synlige.
   card: {
     position: "absolute",
     left: spacing.lg,

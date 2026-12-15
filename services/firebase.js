@@ -1,5 +1,5 @@
-// Keeps the Firebase client configuration in one place.
-// The rest of the app imports `db`, `auth` and `storage` from here and never sees the config itself.
+// Samler Firebase-klientens opsætning ét sted.
+// Resten af appen importerer `db`, `auth` og `storage` herfra og ser aldrig selve opsætningen.
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import {
@@ -10,8 +10,8 @@ import {
 import { getStorage } from "firebase/storage";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// The values come from .env. Expo only inlines EXPO_PUBLIC_ variables,
-// and only when written out in full as process.env.NAME (no destructuring).
+// Værdierne kommer fra .env. Expo indsætter kun EXPO_PUBLIC_-variabler,
+// og kun når de er skrevet helt ud som process.env.NAVN (ingen destructuring).
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -21,15 +21,15 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Reuse the app if it already exists (e.g. after a hot reload),
-// otherwise initializeApp fails with "duplicate-app".
+// Genbrug appen, hvis den allerede findes (fx efter en hot reload),
+// ellers fejler initializeApp med "duplicate-app".
 const isFirstLoad = getApps().length === 0;
 const app = isFirstLoad ? initializeApp(firebaseConfig) : getApp();
 
 export const db = getFirestore(app);
 
-// AsyncStorage keeps the user logged in after the app is closed.
-// initializeAuth may only run once, so a hot reload reuses the existing auth.
+// AsyncStorage holder brugeren logget ind, efter appen er lukket.
+// initializeAuth må kun køre én gang, så en hot reload genbruger den eksisterende auth.
 export const auth = isFirstLoad
   ? initializeAuth(app, {
       persistence: getReactNativePersistence(AsyncStorage),

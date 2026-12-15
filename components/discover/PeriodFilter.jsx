@@ -36,7 +36,7 @@ export default function PeriodFilter({ selectedPeriod, onSelectPeriod }) {
   const [menuTop, setMenuTop] = useState(0);
 
   function openMenu() {
-    // The modal covers the screen, so position the menu below the button.
+    // Modalen dækker skærmen, så menuen placeres under knappen.
     buttonRef.current.measureInWindow((x, y, width, height) => {
       setMenuTop(y + height + spacing.sm);
       setMenuOpen(true);

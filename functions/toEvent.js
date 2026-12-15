@@ -1,7 +1,7 @@
-const THREE_HOURS = 3 * 60 * 60 * 1000; // in milliseconds
+const THREE_HOURS = 3 * 60 * 60 * 1000; // i millisekunder
 
-// Turns one event from Billetto into the app's event format (see "Appens eventformat" in KANBAN.md).
-// The app only reads these fields, so it never needs to know Billetto's format.
+// Laver ét event fra Billetto om til appens eventformat (se "Appens eventformat" i KANBAN.md).
+// Appen læser kun disse felter, så den behøver aldrig kende Billettos format.
 export function toEvent(billettoEvent) {
   const startsAt = new Date(billettoEvent.startdate);
   const location = billettoEvent.location ?? {};
@@ -14,9 +14,9 @@ export function toEvent(billettoEvent) {
     url: billettoEvent.url,
     imageUrl: billettoEvent.image_link ?? null,
     category: billettoEvent.categorization?.category ?? null,
-    // Firestore saves a Date as a Firestore date (Timestamp).
+    // Firestore gemmer en Date som en Firestore-dato (Timestamp).
     startsAt,
-    // Events without an end time are counted as lasting 3 hours.
+    // Events uden sluttidspunkt regnes for at vare 3 timer.
     endsAt: billettoEvent.enddate
       ? new Date(billettoEvent.enddate)
       : new Date(startsAt.getTime() + THREE_HOURS),

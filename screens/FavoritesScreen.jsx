@@ -31,7 +31,7 @@ import {
 
 const SETTINGS_GEAR = require("../assets/settings/settings-gear.png");
 
-// Saved tab.
+// Gemte-fanen.
 export default function FavoritesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -107,7 +107,7 @@ export default function FavoritesScreen({ navigation }) {
 
 function SavedEvents() {
   const [query, setQuery] = useState("");
-  // TODO: load from Firebase.
+  // TODO: hent fra Firebase.
   const favorites = [];
 
   return (
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   settingsGear: {
     width: sizes.settingsGear,
     height: sizes.settingsGear,
-    // Mirrored in the design.
+    // Spejlvendt i designet.
     transform: [{ scaleX: -1 }],
   },
   pressed: {

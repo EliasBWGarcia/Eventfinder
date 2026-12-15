@@ -24,14 +24,14 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// Width from the Figma design.
+// Bredde fra Figma-designet.
 const SHEET_WIDTH_RATIO = 341 / 402;
 const ANIMATION_MS = 250;
-// How far or fast a swipe must be to close the sheet.
+// Hvor langt eller hurtigt et swipe skal være for at lukke panelet.
 const CLOSE_DISTANCE_RATIO = 0.3;
 const CLOSE_VELOCITY = 0.5;
 
-// Slides in from the right. Closes with Done, a tap outside, or a swipe right.
+// Glider ind fra højre. Lukkes med Færdig, et tryk udenfor eller et swipe til højre.
 export default function SettingsSheet({
   visible,
   onClose,
@@ -42,7 +42,7 @@ export default function SettingsSheet({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const sheetWidth = width * SHEET_WIDTH_RATIO;
-  // 0 = hidden, 1 = open.
+  // 0 = skjult, 1 = åben.
   const [progress] = useState(() => new Animated.Value(0));
   const [locationOn, setLocationOn] = useState(null);
 
@@ -58,7 +58,7 @@ export default function SettingsSheet({
     animateTo(0, onClose);
   }
 
-  // Re-check the permission each time the sheet opens.
+  // Tjek tilladelsen igen, hver gang panelet åbnes.
   async function handleShow() {
     animateTo(1);
     const { status } = await Location.getForegroundPermissionsAsync();
@@ -67,7 +67,7 @@ export default function SettingsSheet({
 
   const openPhoneSettings = () => Linking.openSettings();
 
-  // Only react to drags to the right, so taps still work.
+  // Reagér kun på træk mod højre, så tryk stadig virker.
   const swipeToClose = PanResponder.create({
     onMoveShouldSetPanResponder: (_, { dx, dy }) =>
       dx > spacing.sm && Math.abs(dx) > Math.abs(dy),

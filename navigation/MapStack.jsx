@@ -6,8 +6,8 @@ import { colors } from "../constants/theme";
 
 const Stack = createNativeStackNavigator();
 
-// The Map tab: the map first, and the detail page on top of it.
-// The map stays open underneath, so going back shows the same area.
+// Kort-fanen: kortet først og detaljesiden ovenpå.
+// Kortet forbliver åbent nedenunder, så man ser det samme område, når man går tilbage.
 export default function MapStack({
   selectedCategories,
   setSelectedCategories,
