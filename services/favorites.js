@@ -10,6 +10,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
@@ -37,10 +38,15 @@ export function removeFavorite(uid, eventId) {
   return deleteDoc(favoriteRef(uid, eventId));
 }
 
-// True, hvis brugeren allerede har gemt eventet.
-export async function isFavorite(uid, eventId) {
+// Henter én favorit. Returnerer null, hvis brugeren ikke har gemt eventet.
+export async function getFavorite(uid, eventId) {
   const snapshot = await getDoc(favoriteRef(uid, eventId));
-  return snapshot.exists();
+  return snapshot.exists() ? snapshot.data() : null;
+}
+
+// Gemmer brugerens note på en favorit. updateDoc ændrer kun note-feltet.
+export function saveNote(uid, eventId, note) {
+  return updateDoc(favoriteRef(uid, eventId), { note });
 }
 
 // Lytter på brugerens favoritter, nyeste først.
