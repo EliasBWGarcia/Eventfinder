@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import {
+  Alert,
   View,
   Text,
   TextInput,
@@ -10,6 +12,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { auth } from "../services/firebase";
+import { getProfile, saveProfile } from "../services/profileService";
 import {
   colors,
   fonts,
@@ -24,9 +28,42 @@ const CAMERA = require("../assets/profile/camera.svg");
 const PHOTO_SIZE = 92;
 const CAMERA_BADGE_SIZE = 30;
 
-// Account screen from Figma. Only the UI: it is not connected to Firebase yet.
+// Account screen. The user can save their first and last name to users/{uid}.
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  // The screen is only reachable from Settings, where the user is logged in.
+  const user = auth.currentUser;
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  // Fill in the fields with the name the user saved before.
+  useEffect(() => {
+    if (!user) return;
+    getProfile(user.uid)
+      .then((profile) => {
+        setFirstName(profile.firstName ?? "");
+        setLastName(profile.lastName ?? "");
+      })
+      .catch(() => {
+        Alert.alert("Kunne ikke hente din profil", "Prøv igen senere.");
+      });
+  }, [user]);
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      await saveProfile(user.uid, {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+      });
+      navigation.goBack();
+    } catch {
+      Alert.alert("Kunne ikke gemme", "Prøv igen.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <View
@@ -72,6 +109,9 @@ export default function ProfileScreen({ navigation }) {
           placeholder="Dit fornavn"
           placeholderTextColor={colors.inkMuted}
           autoComplete="given-name"
+          editable={!saving}
+          value={firstName}
+          onChangeText={setFirstName}
         />
 
         <Text style={[styles.label, styles.secondLabel]}>Efternavn</Text>
@@ -81,14 +121,24 @@ export default function ProfileScreen({ navigation }) {
           placeholder="Dit efternavn"
           placeholderTextColor={colors.inkMuted}
           autoComplete="family-name"
+          editable={!saving}
+          value={lastName}
+          onChangeText={setLastName}
         />
       </ScrollView>
 
       <Pressable
+        onPress={handleSave}
+        disabled={saving || !user}
         accessibilityRole="button"
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.button,
+          (pressed || saving) && styles.pressed,
+        ]}
       >
-        <Text style={styles.buttonText}>Gem ændringer</Text>
+        <Text style={styles.buttonText}>
+          {saving ? "Gemmer…" : "Gem ændringer"}
+        </Text>
       </Pressable>
     </View>
   );
