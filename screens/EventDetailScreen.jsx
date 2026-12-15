@@ -5,6 +5,7 @@ import {
   Text,
   Pressable,
   ScrollView,
+  TextInput,
   ActivityIndicator,
   Linking,
   StyleSheet,
@@ -14,7 +15,12 @@ import { Ionicons } from "@expo/vector-icons";
 import EventImage from "../components/eventdetail/EventImage";
 import { getEvent } from "../services/events";
 import { auth } from "../services/firebase";
-import { addFavorite, removeFavorite, isFavorite } from "../services/favorites";
+import {
+  addFavorite,
+  removeFavorite,
+  getFavorite,
+  saveNote,
+} from "../services/favorites";
 import { getCategory } from "../constants/categories";
 import { formatEventTime, toPlainText } from "../utils/formatEvent";
 import {
@@ -45,6 +51,9 @@ export default function EventDetailScreen({ route }) {
   // Om eventet er gemt som favorit, og om der gemmes eller fjernes lige nu.
   const [saved, setSaved] = useState(false);
   const [savingFavorite, setSavingFavorite] = useState(false);
+  // Brugerens note til eventet, og om den gemmes lige nu.
+  const [note, setNote] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
 
   // Hent eventet fra Firestore, når siden åbnes.
   useEffect(() => {
@@ -70,13 +79,16 @@ export default function EventDetailScreen({ route }) {
   }, [eventId]);
 
   // Tjek, om brugeren allerede har gemt eventet, så knappen viser det rigtige.
+  // Er det gemt, hentes noten også, så den står i feltet.
   useEffect(() => {
     if (!user) return;
     let active = true;
 
-    isFavorite(user.uid, eventId)
-      .then((result) => {
-        if (active) setSaved(result);
+    getFavorite(user.uid, eventId)
+      .then((favorite) => {
+        if (!active) return;
+        setSaved(favorite !== null);
+        setNote(favorite?.note ?? "");
       })
       .catch((err) => console.warn("Could not check favorite:", err.message));
 
@@ -99,6 +111,8 @@ export default function EventDetailScreen({ route }) {
     try {
       if (saved) {
         await removeFavorite(user.uid, event.id);
+        // Noten slettes sammen med favoritten.
+        setNote("");
       } else {
         await addFavorite(user.uid, event);
       }
@@ -107,6 +121,19 @@ export default function EventDetailScreen({ route }) {
       Alert.alert("Kunne ikke gemme", "Prøv igen.");
     } finally {
       setSavingFavorite(false);
+    }
+  }
+
+  // Gemmer noten på favoritten i Firestore.
+  async function handleSaveNote() {
+    setSavingNote(true);
+    try {
+      await saveNote(user.uid, event.id, note.trim());
+      Alert.alert("Note gemt");
+    } catch {
+      Alert.alert("Kunne ikke gemme noten", "Prøv igen.");
+    } finally {
+      setSavingNote(false);
     }
   }
 
@@ -135,7 +162,11 @@ export default function EventDetailScreen({ route }) {
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      {/* "handled" gør, at et tryk på Gem virker, selvom tastaturet er åbent. */}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <EventImage imageUrl={event.imageUrl} category={category} />
 
         <View style={[styles.categoryPill, { backgroundColor: category.tint }]}>
@@ -187,7 +218,38 @@ export default function EventDetailScreen({ route }) {
           </Text>
         </Pressable>
 
-        {/* K12: her kommer notefeltet til gemte events. */}
+        {/* Notefeltet vises kun, når eventet er gemt. */}
+        {saved && (
+          <View style={styles.noteBox}>
+            {/* Gem-knappen står over feltet, så tastaturet ikke dækker den. */}
+            <View style={styles.noteHeader}>
+              <Text style={styles.noteLabel}>Din note</Text>
+              <Pressable
+                onPress={handleSaveNote}
+                disabled={savingNote}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.noteButton,
+                  (pressed || savingNote) && styles.pressed,
+                ]}
+              >
+                <Text style={styles.noteButtonText}>
+                  {savingNote ? "Gemmer…" : "Gem"}
+                </Text>
+              </Pressable>
+            </View>
+            <TextInput
+              style={styles.noteInput}
+              accessibilityLabel="Din note"
+              placeholder="Skriv en note til dig selv"
+              placeholderTextColor={colors.inkMuted}
+              multiline
+              editable={!savingNote}
+              value={note}
+              onChangeText={setNote}
+            />
+          </View>
+        )}
 
         {!!description && (
           <>
@@ -320,6 +382,42 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: fontSizes.subhead,
     color: colors.primary,
+  },
+  noteBox: {
+    marginTop: spacing.lg,
+  },
+  noteHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.s,
+  },
+  noteLabel: {
+    fontFamily: fonts.medium,
+    fontSize: fontSizes.body,
+    color: colors.inkMuted,
+  },
+  noteInput: {
+    minHeight: 96,
+    padding: 14,
+    borderRadius: spacing.md,
+    backgroundColor: colors.fill,
+    fontFamily: fonts.regular,
+    fontSize: fontSizes.callout,
+    color: colors.ink,
+    textAlignVertical: "top",
+  },
+  noteButton: {
+    justifyContent: "center",
+    height: sizes.touchTarget,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radii.full,
+    backgroundColor: colors.primary,
+  },
+  noteButtonText: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSizes.subhead,
+    color: colors.surface,
   },
   description: {
     marginTop: spacing.xl,

@@ -16,7 +16,7 @@ import {
 
 // `place` er en favorit: { id, title, category, location: { name }, startsAt },
 // hvor `category` er kildens kategori, fx Billettos.
-export default function SavedPlaceRow({ place, showDivider = false }) {
+export default function SavedPlaceRow({ place, onPress, showDivider = false }) {
   const category = getCategory(place.category);
   // Fx "Eat & drink · Torvehallerne".
   const info = [category.label, place.location?.name]
@@ -25,6 +25,7 @@ export default function SavedPlaceRow({ place, showDivider = false }) {
 
   return (
     <Pressable
+      onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
