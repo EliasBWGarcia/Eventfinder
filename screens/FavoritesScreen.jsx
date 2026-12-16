@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import LoginScreen from "./LoginScreen";
 import { listenToAuth, logout } from "../services/authService";
-import { listenToFavorites } from "../services/favorites";
+import { listenToFavorites, removeFavorite } from "../services/favorites";
 import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
 import EmptyState from "../components/favorites/EmptyState";
 import SettingsSheet from "../components/settings/SettingsSheet";
@@ -152,6 +152,25 @@ function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
     favorite.title.toLowerCase().includes(search),
   );
 
+  // Spørger først, fordi noten slettes sammen med favoritten.
+  // Listen opdaterer sig selv bagefter, fordi vi lytter på favoritterne.
+  function handleDelete(favorite) {
+    Alert.alert("Fjern fra Gemte?", "En eventuel note bliver også slettet.", [
+      { text: "Annuller", style: "cancel" },
+      {
+        text: "Fjern",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await removeFavorite(user.uid, favorite.id);
+          } catch {
+            Alert.alert("Kunne ikke fjerne eventet", "Prøv igen.");
+          }
+        },
+      },
+    ]);
+  }
+
   function renderEmpty() {
     if (favorites === null) {
       return <ActivityIndicator color={colors.primary} />;
@@ -178,6 +197,7 @@ function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
           <SavedPlaceRow
             place={item}
             onPress={() => onOpenFavorite(item.id)}
+            onDelete={() => handleDelete(item)}
             showDivider={index > 0}
           />
         </View>
