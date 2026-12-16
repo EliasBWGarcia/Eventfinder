@@ -16,7 +16,12 @@ import {
 
 // `place` er en favorit: { id, title, category, location: { name }, startsAt },
 // hvor `category` er kildens kategori, fx Billettos.
-export default function SavedPlaceRow({ place, onPress, showDivider = false }) {
+export default function SavedPlaceRow({
+  place,
+  onPress,
+  onDelete,
+  showDivider = false,
+}) {
   const category = getCategory(place.category);
   // Fx "Eat & drink · Torvehallerne".
   const info = [category.label, place.location?.name]
@@ -24,17 +29,17 @@ export default function SavedPlaceRow({ place, onPress, showDivider = false }) {
     .join(" · ");
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-    >
-      <View style={[styles.iconBox, { backgroundColor: category.tint }]}>
-        <Image source={category.listIcon} style={styles.icon} />
-      </View>
+    <View style={styles.row}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.content, pressed && styles.pressed]}
+      >
+        <View style={[styles.iconBox, { backgroundColor: category.tint }]}>
+          <Image source={category.listIcon} style={styles.icon} />
+        </View>
 
-      <View style={[styles.body, showDivider && styles.divider]}>
-        <View style={styles.text}>
+        <View style={[styles.text, showDivider && styles.divider]}>
           <Text style={styles.name} numberOfLines={1}>
             {place.title}
           </Text>
@@ -45,14 +50,34 @@ export default function SavedPlaceRow({ place, onPress, showDivider = false }) {
             {formatEventTime(place.startsAt)}
           </Text>
         </View>
-        <Ionicons name="bookmark" size={iconSizes.sm} color={colors.text} />
-      </View>
-    </Pressable>
+      </Pressable>
+
+      <Pressable
+        onPress={onDelete}
+        accessibilityRole="button"
+        accessibilityLabel={`Fjern ${place.title} fra Gemte`}
+        style={({ pressed }) => [
+          styles.deleteButton,
+          showDivider && styles.divider,
+          pressed && styles.pressed,
+        ]}
+      >
+        <Ionicons
+          name="trash-outline"
+          size={iconSizes.md}
+          color={colors.danger}
+        />
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
+    flexDirection: "row",
+  },
+  content: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     paddingLeft: spacing.md,
@@ -72,19 +97,19 @@ const styles = StyleSheet.create({
     width: iconSizes.lg,
     height: iconSizes.lg,
   },
-  body: {
+  text: {
     flex: 1,
     height: sizes.savedRow,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingRight: spacing.xl,
+    justifyContent: "center",
+  },
+  deleteButton: {
+    height: sizes.savedRow,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
   },
   divider: {
     borderTopWidth: sizes.divider,
     borderTopColor: colors.line,
-  },
-  text: {
-    flex: 1,
   },
   name: {
     fontFamily: fonts.semibold,
