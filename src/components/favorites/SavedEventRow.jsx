@@ -14,17 +14,17 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// `place` er en favorit: { id, title, category, location: { name }, startsAt },
+// `event` er en favorit: { id, title, category, location: { name }, startsAt },
 // hvor `category` er kildens kategori, fx Billettos.
-export default function SavedPlaceRow({
-  place,
+export default function SavedEventRow({
+  event,
   onPress,
   onDelete,
   showDivider = false,
 }) {
-  const category = getCategory(place.category);
+  const category = getCategory(event.category);
   // Fx "Eat & drink · Torvehallerne".
-  const info = [category.label, place.location?.name]
+  const info = [category.label, event.location?.name]
     .filter(Boolean)
     .join(" · ");
 
@@ -41,13 +41,13 @@ export default function SavedPlaceRow({
 
         <View style={[styles.text, showDivider && styles.divider]}>
           <Text style={styles.name} numberOfLines={1}>
-            {place.title}
+            {event.title}
           </Text>
           <Text style={styles.info} numberOfLines={1}>
             {info}
           </Text>
           <Text style={styles.info} numberOfLines={1}>
-            {formatEventTime(place.startsAt)}
+            {formatEventTime(event.startsAt)}
           </Text>
         </View>
       </Pressable>
@@ -55,7 +55,7 @@ export default function SavedPlaceRow({
       <Pressable
         onPress={onDelete}
         accessibilityRole="button"
-        accessibilityLabel={`Fjern ${place.title} fra Gemte`}
+        accessibilityLabel={`Fjern ${event.title} fra Gemte`}
         style={({ pressed }) => [
           styles.deleteButton,
           showDivider && styles.divider,

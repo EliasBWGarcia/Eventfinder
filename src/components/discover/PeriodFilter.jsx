@@ -1,12 +1,5 @@
-import { useRef, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { useState } from "react";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   colors,
@@ -31,17 +24,7 @@ const periods = [
 ];
 
 export default function PeriodFilter({ selectedPeriod, onSelectPeriod }) {
-  const buttonRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuTop, setMenuTop] = useState(0);
-
-  function openMenu() {
-    // Modalen dækker skærmen, så menuen placeres under knappen.
-    buttonRef.current.measureInWindow((x, y, width, height) => {
-      setMenuTop(y + height + spacing.sm);
-      setMenuOpen(true);
-    });
-  }
 
   function select(period) {
     onSelectPeriod(period);
@@ -51,11 +34,10 @@ export default function PeriodFilter({ selectedPeriod, onSelectPeriod }) {
   return (
     <View>
       <Pressable
-        ref={buttonRef}
         accessibilityRole="button"
         accessibilityLabel={`Periode, ${selectedPeriod.label}`}
         accessibilityState={{ expanded: menuOpen }}
-        onPress={openMenu}
+        onPress={() => setMenuOpen(true)}
         style={styles.button}
       >
         <Ionicons
@@ -80,37 +62,35 @@ export default function PeriodFilter({ selectedPeriod, onSelectPeriod }) {
         onRequestClose={() => setMenuOpen(false)}
       >
         <Pressable
-          style={StyleSheet.absoluteFill}
-          accessibilityLabel="Luk periodemenu"
-          accessibilityRole="button"
+          style={styles.backdrop}
+          // Ellers læser en skærmlæser hele menuen som én knap.
+          accessible={false}
           onPress={() => setMenuOpen(false)}
-        />
-        <ScrollView
-          style={[styles.menu, { marginTop: menuTop }]}
-          bounces={false}
         >
-          {periods.map((period) => {
-            const selected = selectedPeriod.label === period.label;
-            return (
-              <Pressable
-                key={period.label}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => select(period)}
-                style={[styles.option, selected && styles.selected]}
-              >
-                <Text style={styles.optionText}>{period.label}</Text>
-                {selected && (
-                  <Ionicons
-                    name="checkmark"
-                    size={iconSizes.md}
-                    color={colors.primary}
-                  />
-                )}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+          <View style={styles.menu}>
+            {periods.map((period) => {
+              const selected = selectedPeriod.label === period.label;
+              return (
+                <Pressable
+                  key={period.label}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  onPress={() => select(period)}
+                  style={[styles.option, selected && styles.selected]}
+                >
+                  <Text style={styles.optionText}>{period.label}</Text>
+                  {selected && (
+                    <Ionicons
+                      name="checkmark"
+                      size={iconSizes.md}
+                      color={colors.primary}
+                    />
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        </Pressable>
       </Modal>
     </View>
   );
@@ -134,11 +114,15 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.surface,
   },
+  // Fylder hele skærmen, så et tryk uden for menuen lukker den.
+  backdrop: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   menu: {
-    flexGrow: 0,
     width: 200,
-    marginLeft: spacing.xl,
-    marginBottom: spacing.xl,
+    overflow: "hidden",
     backgroundColor: colors.surface,
     borderRadius: radii.md,
     boxShadow: shadows.floating,

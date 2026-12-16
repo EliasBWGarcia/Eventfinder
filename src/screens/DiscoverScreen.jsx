@@ -12,6 +12,7 @@ import PeriodFilter, {
 } from "../components/discover/PeriodFilter";
 import { getEvents } from "../services/events";
 import { getCategory } from "../constants/categories";
+import { groupByPlace } from "../utils/groupByPlace";
 import { getPeriodRange } from "../utils/period";
 import {
   colors,
@@ -36,8 +37,8 @@ export default function DiscoverScreen({
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  // Det event, hvis pop op vises, eller null.
-  const [selectedEvent, setSelectedEvent] = useState(null);
+  // Nøglen på det sted, hvis pop op vises, eller null.
+  const [selectedKey, setSelectedKey] = useState(null);
 
   // Hent events én gang, når Kort-fanen åbnes.
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function DiscoverScreen({
 
   function selectPeriod(period) {
     setSelectedPeriod(period);
-    setSelectedEvent(null);
+    setSelectedKey(null);
   }
 
   const period = getPeriodRange(selectedPeriod);
@@ -66,7 +67,8 @@ export default function DiscoverScreen({
 
   const filteredEvents = events.filter((event) => {
     // Søgning: titlen skal indeholde det, der er skrevet. Store og små bogstaver ignoreres.
-    if (!event.title.toLowerCase().includes(search)) return false;
+    // ?? "" så et event uden titel ikke får søgningen til at crashe.
+    if (!(event.title ?? "").toLowerCase().includes(search)) return false;
 
     // Medtag events, der overlapper en del af perioden.
     if (!event.startsAt || !event.endsAt) return false;
@@ -79,6 +81,10 @@ export default function DiscoverScreen({
     const category = getCategory(event.category);
     return selectedCategories.includes(category.id);
   });
+
+  // Stedet findes ud fra nøglen, så pop op'en altid følger filtrene.
+  const places = groupByPlace(filteredEvents);
+  const selectedPlace = places.find((place) => place.key === selectedKey);
 
   return (
     <View style={styles.screen}>
@@ -108,18 +114,20 @@ export default function DiscoverScreen({
 
       <View style={styles.mapArea}>
         <EventMap
-          events={filteredEvents}
-          onSelectEvent={setSelectedEvent}
-          onPressMap={() => setSelectedEvent(null)}
+          places={places}
+          onSelectPlace={(place) => setSelectedKey(place.key)}
+          onPressMap={() => setSelectedKey(null)}
         />
 
-        {selectedEvent && (
+        {selectedPlace && (
           <EventPopup
-            event={selectedEvent}
-            onClose={() => setSelectedEvent(null)}
+            // En ny key starter forfra på det første event, når man vælger et andet sted.
+            key={selectedPlace.key}
+            events={selectedPlace.events}
+            onClose={() => setSelectedKey(null)}
             // Kun id'et sendes med. Detaljesiden henter selv eventet.
-            onOpen={() =>
-              navigation.navigate("EventDetail", { eventId: selectedEvent.id })
+            onOpen={(event) =>
+              navigation.navigate("EventDetail", { eventId: event.id })
             }
           />
         )}

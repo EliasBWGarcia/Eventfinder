@@ -4,7 +4,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { onSchedule } from "firebase-functions/scheduler";
 import { defineSecret } from "firebase-functions/params";
 
-import { fetchAllEvents, isRelevant, logCategories } from "./billetto.js";
+import { fetchAllEvents, isRelevant } from "./billetto.js";
 import { toEvent } from "./toEvent.js";
 import { fetchBibliotekEvents, getCoordinates } from "./bibliotek.js";
 import { toBibliotekEvent } from "./toBibliotekEvent.js";
@@ -20,6 +20,9 @@ export const syncEvents = onSchedule(
     schedule: "0 6 * * *", // minut 0, time 6, hver dag
     timeZone: "Europe/Copenhagen",
     timeoutSeconds: 300,
+    // Kør i Europa, tæt på brugerne, og aldrig i mere end én instans, så prisen holdes nede.
+    region: "europe-west1",
+    maxInstances: 1,
     secrets: [billettoKeypair, geoapifyKey],
   },
   async () => {
@@ -29,7 +32,6 @@ export const syncEvents = onSchedule(
     try {
       const allEvents = await fetchAllEvents(billettoKeypair.value());
       const relevantEvents = allEvents.filter(isRelevant);
-      logCategories(relevantEvents);
       for (const billettoEvent of relevantEvents) {
         const event = toEvent(billettoEvent);
         await db.collection("events").doc(event.id).set(event);
@@ -44,7 +46,14 @@ export const syncEvents = onSchedule(
       const apiKey = geoapifyKey.value();
 
       for (const item of events) {
-        const coordinates = await getCoordinates(item.address, apiKey);
+        // En fejl fra Geoapify må kun springe dette ene event over, ikke stoppe resten.
+        let coordinates;
+        try {
+          coordinates = await getCoordinates(item.address, apiKey);
+        } catch (error) {
+          console.warn(`Skipped library event ${item.uuid}:`, error.message);
+          continue;
+        }
         const event = toBibliotekEvent(item, coordinates);
         await db.collection("events").doc(event.id).set(event);
       }

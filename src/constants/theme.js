@@ -7,9 +7,9 @@ export const colors = {
   primary: "#245c85",
   text: "#213d34",
   textMuted: "#788077",
-  highlight: "#e9eed8", // baggrund på den aktive fane
+  highlight: "#e9eed8", // lysegrøn baggrund, fx på knappen Gemt
 
-  // Bruges af Gemte og Indstillinger.
+  // Bruges af Gemte og Konto.
   canvas: "#f7f8f4", // skærmens baggrund
   ink: "#202b28", // primær tekst
   inkMuted: "#52605a", // sekundær tekst
@@ -17,7 +17,6 @@ export const colors = {
   line: "#daddd8", // skillelinjer
   rowDivider: "#e4e7e2", // skillelinjer mellem rækker i lister
   danger: "#a52825", // Log ud
-  overlay: "rgba(0, 0, 0, 0.35)", // bag indstillingspanelet
   fill: "#e9ece7", // søgefelter
 
   // Bag kategori-ikoner.
@@ -51,7 +50,6 @@ export const fontSizes = {
   bodyLg: 14,
   callout: 16,
   title3: 20,
-  title2: 24,
   title1: 28,
   largeTitle: 34,
 };
@@ -72,7 +70,6 @@ export const radii = {
   md: 15,
   lg: 14,
   xl: 16,
-  sheet: 40,
   full: 999, // piller og cirkler
 };
 
@@ -86,7 +83,6 @@ export const iconSizes = {
 export const sizes = {
   touchTarget: 44, // mindste trykflade
   inputHeight: 46,
-  tabWidth: 120,
   divider: 1,
   listRow: 44,
   button: 48,

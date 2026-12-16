@@ -6,7 +6,6 @@ import {
   View,
   Text,
   TextInput,
-  Pressable,
   ScrollView,
   StyleSheet,
 } from "react-native";
@@ -15,11 +14,11 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import LoginScreen from "./LoginScreen";
-import { listenToAuth, logout } from "../services/authService";
+import { useAuth } from "../hooks/useAuth";
 import { listenToFavorites, removeFavorite } from "../services/favorites";
-import SavedPlaceRow from "../components/favorites/SavedPlaceRow";
+import SavedEventRow from "../components/favorites/SavedEventRow";
 import EmptyState from "../components/favorites/EmptyState";
-import SettingsSheet from "../components/settings/SettingsSheet";
+import ProfileButton from "../components/favorites/ProfileButton";
 import {
   colors,
   fonts,
@@ -33,35 +32,11 @@ import {
 // Gemte-fanen.
 export default function FavoritesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const [settingsVisible, setSettingsVisible] = useState(false);
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = listenToAuth((currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
-    return unsubscribe;
-  }, []);
-
-  async function handleLogout() {
-    setSettingsVisible(false);
-    try {
-      await logout();
-    } catch {
-      Alert.alert("Kunne ikke logge ud", "Prøv igen.");
-    }
-  }
+  const { user, loading } = useAuth();
 
   // Favoritens id er eventets id, så detaljesiden kan hente eventet.
   function handleOpenFavorite(eventId) {
     navigation.navigate("EventDetail", { eventId });
-  }
-
-  function handleOpenProfile() {
-    setSettingsVisible(false);
-    navigation.navigate("Profile");
   }
 
   const contentStyle = [
@@ -74,21 +49,13 @@ export default function FavoritesScreen({ navigation }) {
       <Text style={styles.title} accessibilityRole="header">
         Gemte
       </Text>
-      <Pressable
-        onPress={() => setSettingsVisible(true)}
-        accessibilityRole="button"
-        accessibilityLabel="Indstillinger"
-        style={({ pressed }) => [
-          styles.settingsButton,
-          pressed && styles.pressed,
-        ]}
-      >
-        <Ionicons
-          name="settings-outline"
-          size={iconSizes.xl}
-          color={colors.primary}
+      {/* Gæster har ingen konto, så de ser kun login. */}
+      {user && (
+        <ProfileButton
+          user={user}
+          onPress={() => navigation.navigate("Profile")}
         />
-      </Pressable>
+      )}
     </View>
   );
 
@@ -120,19 +87,11 @@ export default function FavoritesScreen({ navigation }) {
           )}
         </ScrollView>
       )}
-
-      <SettingsSheet
-        visible={settingsVisible}
-        onClose={() => setSettingsVisible(false)}
-        user={user}
-        onLogout={handleLogout}
-        onOpenProfile={handleOpenProfile}
-      />
     </View>
   );
 }
 
-// header er overskriften med tandhjulet fra FavoritesScreen.
+// header er overskriften med profilbilledet fra FavoritesScreen.
 function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
   const [query, setQuery] = useState("");
   // null, indtil den første liste er hentet.
@@ -149,7 +108,8 @@ function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
   // En tom søgning viser alle favoritter.
   const search = query.trim().toLowerCase();
   const shownFavorites = (favorites ?? []).filter((favorite) =>
-    favorite.title.toLowerCase().includes(search),
+    // ?? "" så en favorit uden titel ikke får søgningen til at crashe.
+    (favorite.title ?? "").toLowerCase().includes(search),
   );
 
   // Spørger først, fordi noten slettes sammen med favoritten.
@@ -194,8 +154,8 @@ function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
             index === shownFavorites.length - 1 && styles.listItemLast,
           ]}
         >
-          <SavedPlaceRow
-            place={item}
+          <SavedEventRow
+            event={item}
             onPress={() => onOpenFavorite(item.id)}
             onDelete={() => handleDelete(item)}
             showDivider={index > 0}
@@ -255,15 +215,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: fontSizes.largeTitle,
     color: colors.ink,
-  },
-  settingsButton: {
-    width: sizes.touchTarget,
-    height: sizes.touchTarget,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: {
-    opacity: 0.7,
   },
   search: {
     marginTop: spacing.lg,

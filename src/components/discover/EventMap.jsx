@@ -43,9 +43,9 @@ const QUIET_MAP_STYLE = [
 ];
 
 // Kort over København (Apple Maps på iOS, Google Maps på Android).
-// Viser en markør for hvert event, der har koordinater.
-// onSelectEvent(event) kaldes, når der trykkes på en markør, og onPressMap, når der trykkes på selve kortet.
-export default function EventMap({ events, onSelectEvent, onPressMap }) {
+// Viser en markør for hvert sted fra groupByPlace.
+// onSelectPlace(place) kaldes, når der trykkes på en markør, og onPressMap, når der trykkes på selve kortet.
+export default function EventMap({ places, onSelectPlace, onPressMap }) {
   const mapRef = useRef(null);
   // Brugerens position, eller null hvis den ikke er tilgængelig.
   const [location, setLocation] = useState(null);
@@ -112,27 +112,17 @@ export default function EventMap({ events, onSelectEvent, onPressMap }) {
           onPressMap();
         }}
       >
-        {events.map((event) => {
-          // Spring events uden koordinater over.
-          if (
-            event.location?.latitude == null ||
-            event.location?.longitude == null
-          ) {
-            return null;
-          }
-
-          return (
-            <Marker
-              key={event.id}
-              coordinate={{
-                latitude: event.location.latitude,
-                longitude: event.location.longitude,
-              }}
-              onPress={() => onSelectEvent(event)}
-              pinColor={colors.primary}
-            />
-          );
-        })}
+        {places.map((place) => (
+          <Marker
+            key={place.key}
+            coordinate={{
+              latitude: place.latitude,
+              longitude: place.longitude,
+            }}
+            onPress={() => onSelectPlace(place)}
+            pinColor={colors.primary}
+          />
+        ))}
       </MapView>
 
       <Pressable
