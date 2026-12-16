@@ -22,7 +22,7 @@ export default function WelcomeScreen({
     <View style={styles.background}>
       {/* Baggrundsbillede bag alt indhold */}
       <Image
-        source={require("../assets/login-background.png")}
+        source={require("../../assets/login-background.png")}
         style={styles.image}
         resizeMode="cover"
       />

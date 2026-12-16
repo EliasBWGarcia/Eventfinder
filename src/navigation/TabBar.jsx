@@ -14,8 +14,8 @@ import {
 // Ikonet for hver fane.
 // Nøglerne skal passe til skærmnavnene i AppNavigator.jsx.
 const TAB_ICONS = {
-  Map: require("../assets/tabs/tab-map.svg"),
-  Saved: require("../assets/tabs/tab-saved.svg"),
+  Map: require("../../assets/tabs/tab-map.svg"),
+  Saved: require("../../assets/tabs/tab-saved.svg"),
 };
 
 // Fanebjælken i bunden. Fanerne har samme form og størrelse,

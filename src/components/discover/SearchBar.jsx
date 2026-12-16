@@ -11,7 +11,7 @@ import {
   sizes,
 } from "../../constants/theme";
 
-const SEARCH = require("../../assets/discover/search.svg");
+const SEARCH = require("../../../assets/discover/search.svg");
 
 export default function SearchBar({ value, onChangeText }) {
   return (
