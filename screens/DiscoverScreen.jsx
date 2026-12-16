@@ -12,6 +12,7 @@ import PeriodFilter, {
 } from "../components/discover/PeriodFilter";
 import { getEvents } from "../services/events";
 import { getCategory } from "../constants/categories";
+import { getPeriodRange } from "../utils/period";
 import {
   colors,
   fonts,
@@ -21,7 +22,7 @@ import {
   shadows,
 } from "../constants/theme";
 
-const CITY = "København";
+const TITLE = "Eventfinder";
 
 // Kort-fanen.
 export default function DiscoverScreen({
@@ -60,21 +61,7 @@ export default function DiscoverScreen({
     setSelectedEvent(null);
   }
 
-  const periodStart = new Date();
-  periodStart.setHours(0, 0, 0, 0);
-
-  if (selectedPeriod.tomorrow) {
-    periodStart.setDate(periodStart.getDate() + 1);
-  } else if (selectedPeriod.weekend) {
-    // Søndag er 0, så dens weekend startede i går.
-    const weekday = periodStart.getDay();
-    const daysUntilSaturday = weekday === 0 ? -1 : 6 - weekday;
-    periodStart.setDate(periodStart.getDate() + daysUntilSaturday);
-  }
-
-  const periodEnd = new Date(periodStart);
-  periodEnd.setDate(periodStart.getDate() + selectedPeriod.days);
-
+  const period = getPeriodRange(selectedPeriod);
   const search = query.trim().toLowerCase();
 
   const filteredEvents = events.filter((event) => {
@@ -85,7 +72,7 @@ export default function DiscoverScreen({
     if (!event.startsAt || !event.endsAt) return false;
     const startsAt = event.startsAt.toDate();
     const endsAt = event.endsAt.toDate();
-    if (startsAt >= periodEnd || endsAt <= periodStart) return false;
+    if (startsAt >= period.end || endsAt <= period.start) return false;
 
     // Kategorier: er ingen kategorier valgt, vises alle.
     if (selectedCategories.length === 0) return true;
@@ -98,7 +85,7 @@ export default function DiscoverScreen({
       <StatusBar style="dark" />
 
       <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
-        <Text style={styles.city}>{CITY}</Text>
+        <Text style={styles.title}>{TITLE}</Text>
 
         <View style={styles.section}>
           <SearchBar value={query} onChangeText={setQuery} />
@@ -175,7 +162,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.md,
   },
-  city: {
+  title: {
     fontFamily: fonts.semibold,
     fontSize: fontSizes.xl,
     color: colors.primary,

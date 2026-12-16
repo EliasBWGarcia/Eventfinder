@@ -33,26 +33,20 @@ import {
   sizes,
 } from "../constants/theme";
 
-// Hvor mange linjer af beskrivelsen der vises før "Vis mere".
-const DESCRIPTION_LINES = 6;
-
 // Detaljeside for ét event. Åbnes fra pop op'en på kortet med { eventId }.
 export default function EventDetailScreen({ route }) {
   const { eventId } = route.params;
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  // Om hele beskrivelsen vises.
-  const [expanded, setExpanded] = useState(false);
-  // Hvor mange linjer hele beskrivelsen fylder. Null, indtil den er målt.
-  const [lineCount, setLineCount] = useState(null);
   // Gæster kan se detaljesiden, så user er null, hvis man ikke er logget ind.
   const user = auth.currentUser;
   // Om eventet er gemt som favorit, og om der gemmes eller fjernes lige nu.
   const [saved, setSaved] = useState(false);
   const [savingFavorite, setSavingFavorite] = useState(false);
-  // Brugerens note til eventet, og om den gemmes lige nu.
+  // Den gemte note og teksten i inputfeltet. draft er null, når feltet er lukket.
   const [note, setNote] = useState("");
+  const [draft, setDraft] = useState(null);
   const [savingNote, setSavingNote] = useState(false);
 
   // Hent eventet fra Firestore, når siden åbnes.
@@ -79,7 +73,7 @@ export default function EventDetailScreen({ route }) {
   }, [eventId]);
 
   // Tjek, om brugeren allerede har gemt eventet, så knappen viser det rigtige.
-  // Er det gemt, hentes noten også, så den står i feltet.
+  // Er det gemt, hentes noten også, så den vises i boksen.
   useEffect(() => {
     if (!user) return;
     let active = true;
@@ -113,6 +107,7 @@ export default function EventDetailScreen({ route }) {
         await removeFavorite(user.uid, event.id);
         // Noten slettes sammen med favoritten.
         setNote("");
+        setDraft(null);
       } else {
         await addFavorite(user.uid, event);
       }
@@ -124,17 +119,26 @@ export default function EventDetailScreen({ route }) {
     }
   }
 
-  // Gemmer noten på favoritten i Firestore.
-  async function handleSaveNote() {
+  // Gemmer noten på favoritten i Firestore og lukker inputfeltet.
+  // En tom tekst sletter noten.
+  async function handleSaveNote(newNote) {
     setSavingNote(true);
     try {
-      await saveNote(user.uid, event.id, note.trim());
-      Alert.alert("Note gemt");
+      await saveNote(user.uid, event.id, newNote);
+      setNote(newNote);
+      setDraft(null);
     } catch {
       Alert.alert("Kunne ikke gemme noten", "Prøv igen.");
     } finally {
       setSavingNote(false);
     }
+  }
+
+  function handleDeleteNote() {
+    Alert.alert("Slet noten?", undefined, [
+      { text: "Annuller", style: "cancel" },
+      { text: "Slet", style: "destructive", onPress: () => handleSaveNote("") },
+    ]);
   }
 
   if (loading) {
@@ -197,92 +201,114 @@ export default function EventDetailScreen({ route }) {
           </View>
         )}
 
-        <Pressable
-          onPress={handleToggleFavorite}
-          disabled={savingFavorite}
-          accessibilityRole="button"
-          accessibilityState={{ selected: saved }}
-          style={({ pressed }) => [
-            styles.favoriteButton,
-            saved && styles.favoriteButtonSaved,
-            (pressed || savingFavorite) && styles.pressed,
-          ]}
-        >
-          <Ionicons
-            name={saved ? "bookmark" : "bookmark-outline"}
-            size={iconSizes.md}
-            color={colors.primary}
-          />
-          <Text style={styles.favoriteText}>
-            {saved ? "Gemt" : "Gem event"}
-          </Text>
-        </Pressable>
+        <View style={styles.actions}>
+          <Pressable
+            onPress={handleToggleFavorite}
+            disabled={savingFavorite}
+            accessibilityRole="button"
+            accessibilityState={{ selected: saved }}
+            style={({ pressed }) => [
+              styles.actionButton,
+              saved && styles.favoriteButtonSaved,
+              (pressed || savingFavorite) && styles.pressed,
+            ]}
+          >
+            <Ionicons
+              name={saved ? "bookmark" : "bookmark-outline"}
+              size={iconSizes.md}
+              color={colors.primary}
+            />
+            <Text style={styles.actionText}>
+              {saved ? "Gemt" : "Gem event"}
+            </Text>
+          </Pressable>
 
-        {/* Notefeltet vises kun, når eventet er gemt. */}
-        {saved && (
-          <View style={styles.noteBox}>
-            {/* Gem-knappen står over feltet, så tastaturet ikke dækker den. */}
-            <View style={styles.noteHeader}>
-              <Text style={styles.noteLabel}>Din note</Text>
-              <Pressable
-                onPress={handleSaveNote}
-                disabled={savingNote}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  styles.noteButton,
-                  (pressed || savingNote) && styles.pressed,
-                ]}
-              >
-                <Text style={styles.noteButtonText}>
-                  {savingNote ? "Gemmer…" : "Gem"}
-                </Text>
-              </Pressable>
-            </View>
+          {saved && !note && draft === null && (
+            <Pressable
+              onPress={() => setDraft("")}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.actionButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Ionicons
+                name="create-outline"
+                size={iconSizes.md}
+                color={colors.primary}
+              />
+              <Text style={styles.actionText}>Ny note</Text>
+            </Pressable>
+          )}
+        </View>
+
+        {/* Et tryk på noten åbner inputfeltet med den gemte tekst. */}
+        {!!note && draft === null && (
+          <View style={styles.noteRow}>
+            <Pressable
+              onPress={() => setDraft(note)}
+              accessibilityRole="button"
+              accessibilityHint="Tryk for at redigere noten"
+              style={({ pressed }) => [
+                styles.noteBox,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.noteText}>{note}</Text>
+            </Pressable>
+            <Pressable
+              onPress={handleDeleteNote}
+              disabled={savingNote}
+              accessibilityRole="button"
+              accessibilityLabel="Slet note"
+              style={({ pressed }) => [
+                styles.noteButton,
+                styles.deleteButton,
+                (pressed || savingNote) && styles.pressed,
+              ]}
+            >
+              <Ionicons
+                name="trash-outline"
+                size={iconSizes.md}
+                color={colors.danger}
+              />
+            </Pressable>
+          </View>
+        )}
+
+        {draft !== null && (
+          <View style={styles.noteRow}>
             <TextInput
-              style={styles.noteInput}
+              style={[styles.noteBox, styles.noteText, styles.noteInput]}
               accessibilityLabel="Din note"
               placeholder="Skriv en note til dig selv"
               placeholderTextColor={colors.inkMuted}
               multiline
+              autoFocus
               editable={!savingNote}
-              value={note}
-              onChangeText={setNote}
+              value={draft}
+              onChangeText={setDraft}
+              // Luk feltet, hvis det forlades uden tekst.
+              onBlur={() => {
+                if (!draft.trim()) setDraft(null);
+              }}
             />
+            <Pressable
+              onPress={() => handleSaveNote(draft.trim())}
+              disabled={savingNote}
+              accessibilityRole="button"
+              accessibilityLabel="Gem note"
+              style={({ pressed }) => [
+                styles.noteButton,
+                (pressed || savingNote) && styles.pressed,
+              ]}
+            >
+              <Text style={styles.noteButtonText}>Gem</Text>
+            </Pressable>
           </View>
         )}
 
-        {!!description && (
-          <>
-            {/* Første gang vises alle linjer, så vi kan tælle dem. Derefter skæres den ned til
-                DESCRIPTION_LINES, medmindre brugeren har trykket på "Vis mere". */}
-            <Text
-              style={styles.description}
-              numberOfLines={
-                expanded || lineCount === null ? undefined : DESCRIPTION_LINES
-              }
-              onTextLayout={(e) => {
-                if (lineCount === null)
-                  setLineCount(e.nativeEvent.lines.length);
-              }}
-            >
-              {description}
-            </Text>
-
-            {/* Kun beskrivelser, der faktisk er skåret ned, får knappen. */}
-            {lineCount > DESCRIPTION_LINES && (
-              <Pressable
-                onPress={() => setExpanded(!expanded)}
-                accessibilityRole="button"
-                hitSlop={spacing.sm}
-                style={styles.moreButton}
-              >
-                <Text style={styles.moreText}>
-                  {expanded ? "Vis mindre" : "Vis mere"}
-                </Text>
-              </Pressable>
-            )}
-          </>
-        )}
+        {!!description && <Text style={styles.description}>{description}</Text>}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -360,13 +386,17 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.subhead,
     color: colors.text,
   },
-  favoriteButton: {
-    alignSelf: "flex-start",
+  // Rækken med Gem event/Gemt og Ny note.
+  actions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  actionButton: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.s,
     height: sizes.touchTarget,
-    marginTop: spacing.lg,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.full,
     borderWidth: sizes.divider,
@@ -378,41 +408,40 @@ const styles = StyleSheet.create({
     borderColor: colors.highlight,
     backgroundColor: colors.highlight,
   },
-  favoriteText: {
+  actionText: {
     fontFamily: fonts.semibold,
     fontSize: fontSizes.subhead,
     color: colors.primary,
   },
-  noteBox: {
+  // Noten eller inputfeltet med en knap til højre, som får samme højde.
+  noteRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
     marginTop: spacing.lg,
   },
-  noteHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: spacing.s,
-  },
-  noteLabel: {
-    fontFamily: fonts.medium,
-    fontSize: fontSizes.body,
-    color: colors.inkMuted,
-  },
-  noteInput: {
-    minHeight: 96,
+  noteBox: {
+    flex: 1,
     padding: 14,
     borderRadius: spacing.md,
     backgroundColor: colors.fill,
+  },
+  noteText: {
     fontFamily: fonts.regular,
     fontSize: fontSizes.callout,
     color: colors.ink,
+  },
+  noteInput: {
+    minHeight: 96,
     textAlignVertical: "top",
   },
   noteButton: {
     justifyContent: "center",
-    height: sizes.touchTarget,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.full,
+    paddingHorizontal: spacing.lg,
+    borderRadius: spacing.md,
     backgroundColor: colors.primary,
+  },
+  deleteButton: {
+    backgroundColor: colors.fill,
   },
   noteButtonText: {
     fontFamily: fonts.semibold,
@@ -425,15 +454,6 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.bodyLg,
     lineHeight: fontSizes.bodyLg * 1.5,
     color: colors.inkMuted,
-  },
-  moreButton: {
-    alignSelf: "flex-start",
-    marginTop: spacing.sm,
-  },
-  moreText: {
-    fontFamily: fonts.semibold,
-    fontSize: fontSizes.bodyLg,
-    color: colors.primary,
   },
   footer: {
     padding: spacing.lg,
