@@ -1,4 +1,5 @@
-const THREE_HOURS = 3 * 60 * 60 * 1000; // i millisekunder
+// Bruges også af toBibliotekEvent.js, så varigheden kun står ét sted.
+export const THREE_HOURS = 3 * 60 * 60 * 1000; // i millisekunder
 
 // Laver ét event fra Billetto om til appens eventformat (se "Appens eventformat" i docs/KANBAN.md).
 // Appen læser kun disse felter, så den behøver aldrig kende Billettos format.

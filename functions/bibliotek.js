@@ -1,8 +1,9 @@
 import { setTimeout as wait } from "node:timers/promises";
 
+import { DAYS_AHEAD } from "./billetto.js";
+
 const EVENTS_URL = "https://bibliotek.kk.dk/api/v1/events";
 const GEOAPIFY_URL = "https://api.geoapify.com/v1/geocode/search";
-const DAYS_AHEAD = 30;
 
 export async function fetchBibliotekEvents() {
   const response = await fetch(EVENTS_URL, {

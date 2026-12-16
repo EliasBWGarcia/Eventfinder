@@ -2,7 +2,8 @@
 
 const FIRST_PAGE = "https://billetto.dk/api/v3/public/events?limit=100";
 const COPENHAGEN = "Byen København"; // Billettos underregion, dækker også Frederiksberg, Valby, Vanløse osv.
-const DAYS_AHEAD = 30;
+// Bruges også af bibliotek.js, så begge kilder henter det samme vindue.
+export const DAYS_AHEAD = 30;
 
 // Henter alle events fra Billetto. API'et returnerer 100 ad gangen,
 // så vi følger next_url, indtil der ikke er flere sider.
@@ -39,17 +40,4 @@ export function isRelevant(event) {
 
   const inCopenhagen = event.location?.subregion === COPENHAGEN;
   return inCopenhagen && start >= today && start <= lastDay;
-}
-
-// Tæller, hvor mange events hver Billetto-kategori har, og skriver det i loggen.
-// Bruges i K14 til at beslutte appens kategorier.
-export function logCategories(events) {
-  const counts = {};
-
-  for (const event of events) {
-    const category = event.categorization?.category ?? "unknown";
-    counts[category] = (counts[category] ?? 0) + 1;
-  }
-
-  console.log("Billetto categories in Copenhagen:", counts);
 }

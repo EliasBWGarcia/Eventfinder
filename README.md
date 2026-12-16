@@ -1,78 +1,90 @@
 # EventFinder
 
-EventFinder er en mobilapp til at finde steder og begivenheder i København. Appen er bygget med Expo, React Native og almindelig JavaScript.
+EventFinder er en mobilapp til at finde events i København på et kort. Gæster kan søge og læse om events. Med en konto kan man også gemme events, skrive noter på dem og have en profil.
 
-Lige nu indeholder projektet **kun UI/design og Firebase-opsætningen**. Der er ingen data i appen endnu, så skærmene viser deres tomme tilstande.
+Appen er bygget med Expo (SDK 58), React Native, almindelig JavaScript og Firebase.
 
 ## Kom i gang
 
 ```bash
 npm install
 cp .env.example .env   # udfyld med værdierne fra Firebase-konsollen
-npx expo start         # start appen
+npx expo start         # åbn appen i Expo Go
 npx expo lint          # tjek koden
 ```
 
-## Flow
+`.env` må aldrig committes.
+
+## Appens to faner
+
+- **Kort:** events som markører. Man kan søge på titel og filtrere på kategori og periode. Et tryk på en markør viser en pop op, som åbner detaljesiden. Har stedet flere events, trækker man pop op'en til siden for at skifte mellem dem.
+- **Gemte:** login for gæster og listen over gemte events for brugere. Profilbilledet øverst åbner Konto, hvor man kan ændre navn, fødselsdag og billede og logge ud.
+
+Før fanerne vises en velkomstskærm, hvor man kan vælge kategorier.
+
+## Sådan hænger koden sammen
+
+Appens skærme taler aldrig direkte med Firebase. Det gør filerne i `services/`:
 
 ```text
-index.js → App.js → navigation/AppNavigator.jsx → screens/ → components/<skærm>/
+screen → (hook) → service → Firebase
 ```
 
-- `index.js` starter appen.
-- `App.js` indlæser fonten Inter og sætter navigationen op.
-- `navigation/AppNavigator.jsx` definerer de to faner i bunden (React Navigation), tegnet af `navigation/TabBar.jsx`.
-- Hver fane viser en skærm fra `screens/`. Skærmen er bygget af komponenterne i mappen med samme navn under `components/`.
-- Tandhjulet øverst til højre på Saved åbner indstillingerne (`components/settings/`).
+**Events fra kilde til skærm**
+
+```text
+Billetto og Københavns Biblioteker
+  → syncEvents (Cloud Function, hver dag kl. 06)
+  → Firestore: events
+  → services/events.js → kortet → detaljesiden
+```
+
+Begge kilder laves om til det samme eventformat, så appen ikke kender forskel på dem. Bibliotekerne oplyser kun en adresse, så Geoapify finder koordinaterne. Formatet står i `docs/KANBAN.md`.
+
+**Gem et event**
+
+```text
+"Gem event" på detaljesiden
+  → services/favorites.js
+  → Firestore: users/{uid}/favorites/{eventId}
+  → Gemte, som lytter med onSnapshot og opdaterer sig selv
+```
 
 ## Struktur
 
 ```text
-App.js                      Fonte + navigation
-navigation/
-  AppNavigator.jsx          De to faner: Map og Saved
-  TabBar.jsx                Fanebjælken i bunden
-screens/
-  DiscoverScreen.jsx        Map-fanen: bynavn, søgefelt og kort
-  FavoritesScreen.jsx       Saved-fanen: indstillinger, søgefelt og listen over gemte steder
-  LoginScreen.jsx           Kun design, ikke koblet på navigationen endnu
-  WelcomeScreen.jsx         Kun design, ikke koblet på navigationen endnu
-components/
-  discover/                 Bruges af DiscoverScreen
-    SearchBar.jsx           Søgefeltet
-    EventMap.jsx            Kortet, brugerens position og "find mig"-knap
-  favorites/                Bruges af FavoritesScreen
-    SavedPlaceRow.jsx       En række for et gemt sted
-    EmptyState.jsx          Kortet, der vises, når listen er tom
-  settings/                 Indstillingspanelet, åbnes fra Saved
-    SettingsSheet.jsx       Panelet, der glider ind fra højre
-    SettingsRow.jsx         En række i indstillingerne
-constants/
-  theme.js                  Farver, fonte, afstande og størrelser (al fælles styling)
-  categories.js             Appens kategorier og hvilke Billetto-kategorier de dækker
-services/
-  firebase.js               Firebase-opsætningen
-assets/
-  tabs/                     Ikoner til fanebjælken
-  discover/                 Ikoner til Map-fanen
-  categories/               Kategori-ikoner
-  settings/                 Tandhjul og pil til indstillinger
+index.js            Starter appen
+src/
+  App.js            Skrifttype, velkomstskærm og navigation
+  navigation/       De to faner og en stack i hver fane
+  screens/          En fil pr. skærm
+  components/       Mindre dele, i en mappe pr. skærm
+  hooks/useAuth.js  Fortæller en skærm, hvem der er logget ind
+  services/         Al kontakt med Firebase: auth, events, favorites og profile
+  constants/        Farver, størrelser og kategorier
+  utils/            Formatering af datoer og tekst, og beregning af perioder
+functions/          Cloud Function'en syncEvents
+firebase/           Regler for Firestore og Storage
+docs/KANBAN.md      Opgaver og eventformat
 ```
 
-## Data
+## Adgang
 
-Der er ingen data endnu. Skærmene har tomme pladsholdere, som skal erstattes med data fra Firebase:
+- Alle kan læse events. Kun `syncEvents` kan skrive dem.
+- En bruger kan kun læse og skrive sin egen profil, sine egne favoritter og sit eget profilbillede.
+- Et profilbillede skal være en billedfil på under 5 MB.
 
-- `FavoritesScreen`: `favorites` er en tom liste.
-- `DiscoverScreen`: kortet viser ingen events.
+## Deploy
 
-Kommentaren øverst i `SavedPlaceRow.jsx` beskriver, hvilket dataformat en række forventer. `category` er Billettos kategori, og `constants/categories.js` bestemmer, hvilket ikon og hvilken farve den får.
+```bash
+firebase deploy --only functions
+firebase deploy --only firestore:rules
+firebase deploy --only storage
+```
 
-## Firebase
+Nøglerne til Billetto og Geoapify ligger som Firebase secrets, ikke i koden.
 
-Firebase er sat op, men **ikke koblet på skærmene endnu**:
+## Kendte begrænsninger
 
-- `services/firebase.js` opretter forbindelsen og eksporterer `db` (Firestore). Ingen fil importerer den endnu.
-- `.env` indeholder projektets Firebase-nøgler. Den må aldrig committes. `.env.example` viser, hvilke variabler der skal udfyldes.
-- `firestore.rules` lukker for al læsning og skrivning, indtil vi åbner for noget.
-- `firebase.json` er tom indtil videre.
+- Events uden koordinater vises ikke på kortet.
+- Events, der startede før i dag, kommer ikke med, selvom de stadig er i gang.

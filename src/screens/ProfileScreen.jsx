@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Alert,
+  Linking,
   View,
   Text,
   TextInput,
@@ -8,52 +9,41 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Location from "expo-location";
 
-import { auth } from "../services/firebase";
+import PhotoPicker from "../components/profile/PhotoPicker";
+import SettingsRow from "../components/profile/SettingsRow";
+import { useAuth } from "../hooks/useAuth";
+import { logout } from "../services/auth";
 import {
   getProfile,
   saveProfile,
-  uploadProfilePhoto,
   getProfilePhotoUrl,
-} from "../services/profileService";
-import {
-  colors,
-  fonts,
-  fontSizes,
-  spacing,
-  radii,
-  sizes,
-} from "../constants/theme";
+} from "../services/profile";
+import { formatBirthday, isValidBirthday } from "../utils/birthday";
+import { colors, fonts, fontSizes, spacing, radii } from "../constants/theme";
 
-const BACK_CHEVRON = require("../../assets/profile/back-chevron.svg");
-const CAMERA = require("../../assets/profile/camera.svg");
-const PHOTO_SIZE = 92;
-const CAMERA_BADGE_SIZE = 30;
-// Kvadratisk beskæring og en mindre fil, så uploaden går hurtigt.
-const PICKER_OPTIONS = { allowsEditing: true, aspect: [1, 1], quality: 0.5 };
-
-// Konto-skærm. Brugeren kan gemme sit navn og et profilbillede.
+// Konto: brugerens billede, navn, fødselsdag og indstillinger. Åbnes fra profilbilledet i Gemte.
 export default function ProfileScreen({ navigation }) {
-  const insets = useSafeAreaInsets();
-  // Skærmen kan kun åbnes fra Indstillinger, hvor brugeren er logget ind.
-  const user = auth.currentUser;
+  // Skærmen kan kun åbnes, når brugeren er logget ind.
+  // user er null et kort øjeblik, indtil Firebase har svaret.
+  const { user } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [birthday, setBirthday] = useState("");
+  // null, indtil vi har spurgt telefonen.
+  const [locationOn, setLocationOn] = useState(null);
   const [saving, setSaving] = useState(false);
   const [photoUrl, setPhotoUrl] = useState(null);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
-  // Udfyld det navn og billede, brugeren har gemt før.
+  // Udfyld det, brugeren har gemt før.
   useEffect(() => {
     async function loadProfile() {
       try {
         const profile = await getProfile(user.uid);
         setFirstName(profile.firstName ?? "");
         setLastName(profile.lastName ?? "");
+        setBirthday(profile.birthday ?? "");
         if (profile.photoFileName) {
           setPhotoUrl(await getProfilePhotoUrl(profile.photoFileName));
         }
@@ -65,58 +55,37 @@ export default function ProfileScreen({ navigation }) {
     if (user) loadProfile();
   }, [user]);
 
-  // Et tryk på billedet lader brugeren vælge mellem kameraet og albummet.
-  function handlePhotoPress() {
-    Alert.alert("Profilbillede", undefined, [
-      { text: "Tag et billede", onPress: takePhoto },
-      { text: "Vælg fra album", onPress: pickFromAlbum },
-      { text: "Annuller", style: "cancel" },
-    ]);
-  }
+  // Vis, om appen må bruge telefonens placering.
+  useEffect(() => {
+    Location.getForegroundPermissionsAsync()
+      .then(({ granted }) => setLocationOn(granted))
+      .catch((err) => console.warn("Could not check location:", err.message));
+  }, []);
 
-  async function takePhoto() {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert(
-        "Ingen adgang til kameraet",
-        "Du kan give adgang i telefonens indstillinger.",
-      );
-      return;
-    }
+  const openPhoneSettings = () => Linking.openSettings();
 
+  async function handleLogout() {
     try {
-      const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);
-      if (!result.canceled) savePhoto(result.assets[0].uri);
+      await logout();
+      navigation.goBack();
     } catch {
-      // Fx i iOS-simulatoren, som ikke har et kamera.
-      Alert.alert("Kameraet kunne ikke åbnes");
-    }
-  }
-
-  async function pickFromAlbum() {
-    const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-    if (!result.canceled) savePhoto(result.assets[0].uri);
-  }
-
-  async function savePhoto(imageUri) {
-    setUploadingPhoto(true);
-    try {
-      await uploadProfilePhoto(user.uid, imageUri);
-      // Vis billedet fra telefonen med det samme i stedet for at hente det ned igen.
-      setPhotoUrl(imageUri);
-    } catch {
-      Alert.alert("Kunne ikke gemme billedet", "Prøv igen.");
-    } finally {
-      setUploadingPhoto(false);
+      Alert.alert("Kunne ikke logge ud", "Prøv igen.");
     }
   }
 
   async function handleSave() {
+    // Fødselsdagen er valgfri, men skal være en rigtig dato, hvis den er udfyldt.
+    if (birthday && !isValidBirthday(birthday)) {
+      Alert.alert("Ugyldig fødselsdag", "Skriv den som dag, måned og år.");
+      return;
+    }
+
     setSaving(true);
     try {
       await saveProfile(user.uid, {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
+        birthday,
       });
       navigation.goBack();
     } catch {
@@ -127,62 +96,17 @@ export default function ProfileScreen({ navigation }) {
   }
 
   return (
-    <View
-      style={[
-        styles.screen,
-        { paddingTop: insets.top + spacing.sm, paddingBottom: spacing.xl },
-      ]}
-    >
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => navigation?.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel="Tilbage"
-          hitSlop={spacing.md}
-        >
-          <Image source={BACK_CHEVRON} style={styles.backChevron} />
-        </Pressable>
-        <Text style={styles.title} accessibilityRole="header">
-          Konto
-        </Text>
-      </View>
-
+    <View style={styles.screen}>
       <ScrollView
         contentContainerStyle={styles.content}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.photoArea}>
-          <Pressable
-            onPress={handlePhotoPress}
-            disabled={uploadingPhoto || !user}
-            accessibilityRole="button"
-            accessibilityLabel="Skift profilbillede"
-            style={styles.photo}
-          >
-            {photoUrl ? (
-              // cachePolicy "none": filnavnet er det samme, når billedet skiftes,
-              // så en gemt kopi kunne være det gamle billede.
-              <Image
-                source={photoUrl}
-                style={styles.photoImage}
-                cachePolicy="none"
-              />
-            ) : (
-              <Ionicons name="person" size={44} color={colors.inkSoft} />
-            )}
-            <View style={styles.cameraBadge}>
-              <Image source={CAMERA} style={styles.cameraIcon} />
-            </View>
-          </Pressable>
-          <Text style={styles.photoText}>
-            {uploadingPhoto
-              ? "Gemmer billede…"
-              : photoUrl
-                ? "Skift profilbillede"
-                : "Tilføj et profilbillede"}
-          </Text>
-        </View>
+        <PhotoPicker
+          user={user}
+          photoUrl={photoUrl}
+          onPhotoChange={setPhotoUrl}
+        />
 
         <Text style={styles.label}>Fornavn</Text>
         <TextInput
@@ -207,6 +131,34 @@ export default function ProfileScreen({ navigation }) {
           value={lastName}
           onChangeText={setLastName}
         />
+
+        <Text style={[styles.label, styles.secondLabel]}>Fødselsdag</Text>
+        <TextInput
+          style={styles.input}
+          accessibilityLabel="Fødselsdag"
+          placeholder="DD.MM.ÅÅÅÅ"
+          placeholderTextColor={colors.inkMuted}
+          keyboardType="number-pad"
+          editable={!saving}
+          value={birthday}
+          onChangeText={(text) => setBirthday(formatBirthday(text))}
+        />
+
+        {/* Telefonen styrer tilladelserne, så de to første åbner dens indstillinger. */}
+        <View style={styles.list}>
+          <SettingsRow
+            label="Notifikationer"
+            onPress={openPhoneSettings}
+            showDivider
+          />
+          <SettingsRow
+            label="Lokalitetstjenester"
+            value={locationOn === null ? null : locationOn ? "Til" : "Fra"}
+            onPress={openPhoneSettings}
+            showDivider
+          />
+          <SettingsRow label="Log ud" destructive onPress={handleLogout} />
+        </View>
       </ScrollView>
 
       <Pressable
@@ -230,64 +182,18 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
     backgroundColor: colors.canvas,
-  },
-  header: {
-    height: sizes.touchTarget,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  backChevron: {
-    width: 16,
-    height: 20,
-  },
-  title: {
-    marginLeft: spacing.md,
-    fontFamily: fonts.bold,
-    fontSize: 24,
-    color: colors.ink,
   },
   content: {
     paddingTop: 19,
+    paddingBottom: spacing.xl,
   },
-  photoArea: {
-    alignItems: "center",
-  },
-  photo: {
-    width: PHOTO_SIZE,
-    height: PHOTO_SIZE,
-    borderRadius: PHOTO_SIZE / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.fill,
-  },
-  photoImage: {
-    width: PHOTO_SIZE,
-    height: PHOTO_SIZE,
-    borderRadius: PHOTO_SIZE / 2,
-  },
-  cameraBadge: {
-    position: "absolute",
-    right: -2,
-    bottom: -2,
-    width: CAMERA_BADGE_SIZE,
-    height: CAMERA_BADGE_SIZE,
-    borderRadius: CAMERA_BADGE_SIZE / 2,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.primary,
-  },
-  cameraIcon: {
-    width: 18,
-    height: 18,
-  },
-  photoText: {
-    marginTop: 7,
-    fontFamily: fonts.medium,
-    fontSize: fontSizes.bodyLg,
-    color: colors.inkMuted,
+  list: {
+    marginTop: spacing.xxl,
+    borderRadius: radii.lg,
+    overflow: "hidden",
+    backgroundColor: colors.surface,
   },
   label: {
     marginTop: spacing.xxxl,

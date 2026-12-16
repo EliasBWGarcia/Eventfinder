@@ -15,7 +15,7 @@ import {
   sizes,
   spacing,
 } from "../constants/theme";
-import { login, register, resetPassword } from "../services/authService";
+import { login, register, resetPassword } from "../services/auth";
 
 const errors = {
   "auth/invalid-email": "Indtast en gyldig e-mailadresse.",

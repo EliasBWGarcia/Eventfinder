@@ -67,6 +67,10 @@ export function listenToFavorites(uid, callback) {
       }));
       callback(favorites);
     },
-    (err) => console.warn("Could not listen to favorites:", err.message),
+    (err) => {
+      console.warn("Could not listen to favorites:", err.message);
+      // Giver en tom liste videre, så Gemte ikke bliver ved med at vise spinneren.
+      callback([]);
+    },
   );
 }
