@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { Image as Icon } from "expo-image";
-import { categories } from "../constants/categories";
+import { categories, toggleCategory } from "../constants/categories";
 
 // Farver fra Figma-designet
 const WHITE_TEXT = "#FFFFF7";
@@ -18,16 +18,6 @@ export default function WelcomeScreen({
   selectedCategories,
   setSelectedCategories,
 }) {
-  function toggleCategory(id) {
-    if (selectedCategories.includes(id)) {
-      setSelectedCategories(
-        selectedCategories.filter((categoryId) => categoryId !== id),
-      );
-    } else {
-      setSelectedCategories([...selectedCategories, id]);
-    }
-  }
-
   return (
     <View style={styles.background}>
       {/* Baggrundsbillede bag alt indhold */}
@@ -61,7 +51,11 @@ export default function WelcomeScreen({
                   styles.categoryButton,
                   selected && styles.selectedCategory,
                 ]}
-                onPress={() => toggleCategory(category.id)}
+                onPress={() =>
+                  setSelectedCategories(
+                    toggleCategory(selectedCategories, category.id),
+                  )
+                }
               >
                 <View
                   style={[styles.iconBox, { backgroundColor: category.tint }]}
@@ -122,18 +116,12 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginLeft: 4,
   },
-  subtitle: {
-    color: WHITE_TEXT,
-    fontSize: 16,
-    marginTop: 12,
-    marginLeft: 4,
-  },
   tagline: {
     color: WHITE_TEXT,
-    fontSize: 14,
-    fontWeight: "500",
+    fontSize: 24,
+    fontWeight: "600",
     textAlign: "center",
-    marginBottom: 12,
+    marginBottom: 16,
   },
   categoryButton: {
     flexDirection: "row",

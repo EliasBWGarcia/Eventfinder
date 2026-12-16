@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   label: {
     flex: 1,
     fontFamily: fonts.regular,
-    fontSize: fontSizes.headline,
+    fontSize: fontSizes.subhead,
     color: colors.ink,
   },
   destructive: {
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   value: {
     marginLeft: spacing.sm,
     fontFamily: fonts.regular,
-    fontSize: fontSizes.headline,
+    fontSize: fontSizes.subhead,
     color: colors.inkMuted,
   },
   chevron: {

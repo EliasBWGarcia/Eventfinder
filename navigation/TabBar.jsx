@@ -1,10 +1,4 @@
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-} from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 
 import {
@@ -17,16 +11,16 @@ import {
   sizes,
 } from "../constants/theme";
 
-// Ikon og vandret placering for hver fane, som en andel af skærmens bredde.
+// Ikonet for hver fane.
 // Nøglerne skal passe til skærmnavnene i AppNavigator.jsx.
-const TABS = {
-  Map: { icon: require("../assets/tabs/tab-map.svg"), center: 1 / 4 },
-  Saved: { icon: require("../assets/tabs/tab-saved.svg"), center: 3 / 4 },
+const TAB_ICONS = {
+  Map: require("../assets/tabs/tab-map.svg"),
+  Saved: require("../assets/tabs/tab-saved.svg"),
 };
 
-// Fanebjælken i bunden fra Figma-designet.
+// Fanebjælken i bunden. Fanerne har samme form og størrelse,
+// så kun farverne viser, hvilken der er aktiv.
 export default function TabBar({ state, descriptors, navigation, insets }) {
-  const { width } = useWindowDimensions();
   // Ekstra plads på telefoner med en hjem-indikator.
   const paddingBottom = insets.bottom > 0 ? spacing.xxl : spacing.md;
 
@@ -34,12 +28,13 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
     <View style={[styles.bar, { paddingBottom }]}>
       <View style={styles.row}>
         {state.routes.map((route, index) => {
-          const tab = TABS[route.name];
-          if (!tab) return null;
+          const icon = TAB_ICONS[route.name];
+          if (!icon) return null;
 
           const { options } = descriptors[route.key];
           const label = options.tabBarLabel ?? options.title ?? route.name;
           const focused = state.index === index;
+          const color = focused ? colors.primary : colors.textMuted;
 
           const onPress = () => {
             const event = navigation.emit({
@@ -53,29 +48,17 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
           };
 
           return (
-            // Centrerer fanen på dens placering.
-            <View
-              key={route.key}
-              style={[styles.anchor, { left: width * tab.center }]}
-            >
+            // Hver fane er centreret i sin del af bjælken.
+            <View key={route.key} style={styles.slot}>
               <Pressable
                 onPress={onPress}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={label}
-                hitSlop={spacing.sm}
-                style={focused ? styles.activeTab : styles.inactiveTab}
+                style={[styles.tab, focused && styles.activeTab]}
               >
-                <Image
-                  source={tab.icon}
-                  tintColor={focused ? colors.primary : colors.textMuted}
-                  style={[styles.icon, focused && styles.activeIcon]}
-                />
-                <Text
-                  style={focused ? styles.activeLabel : styles.inactiveLabel}
-                >
-                  {label}
-                </Text>
+                <Image source={icon} tintColor={color} style={styles.icon} />
+                <Text style={[styles.label, { color }]}>{label}</Text>
               </Pressable>
             </View>
           );
@@ -90,47 +73,33 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderTopWidth: sizes.divider,
     borderTopColor: colors.border,
-    paddingTop: spacing.md,
+    paddingTop: spacing.sm,
   },
   row: {
-    height: sizes.tabHeight,
+    flexDirection: "row",
   },
-  anchor: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    width: 0,
+  slot: {
+    flex: 1,
     alignItems: "center",
   },
-  activeTab: {
-    height: sizes.tabHeight,
-    minWidth: sizes.activeTabMinWidth,
-    borderRadius: radii.full,
-    backgroundColor: colors.highlight,
+  tab: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    gap: spacing.sm,
+    width: sizes.tabWidth,
+    height: sizes.touchTarget,
+    borderRadius: radii.full,
   },
-  inactiveTab: {
-    width: sizes.inactiveTabWidth,
-    alignItems: "center",
+  activeTab: {
+    backgroundColor: colors.highlight,
   },
   icon: {
     width: iconSizes.md,
     height: iconSizes.md,
   },
-  activeIcon: {
-    marginRight: spacing.md,
-  },
-  activeLabel: {
+  label: {
     fontFamily: fonts.semibold,
-    fontSize: fontSizes.base,
-    color: colors.primary,
-  },
-  inactiveLabel: {
-    marginTop: spacing.s,
-    fontFamily: fonts.medium,
-    fontSize: fontSizes.xs,
-    color: colors.textMuted,
+    fontSize: fontSizes.body,
   },
 });

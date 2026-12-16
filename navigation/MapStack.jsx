@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import DiscoverScreen from "../screens/DiscoverScreen";
 import EventDetailScreen from "../screens/EventDetailScreen";
-import { colors } from "../constants/theme";
+import { eventDetailOptions } from "./eventDetailOptions";
 
 const Stack = createNativeStackNavigator();
 
@@ -26,13 +26,7 @@ export default function MapStack({
       <Stack.Screen
         name="EventDetail"
         component={EventDetailScreen}
-        options={{
-          title: "",
-          headerBackButtonDisplayMode: "minimal",
-          headerTintColor: colors.primary,
-          headerStyle: { backgroundColor: colors.background },
-          headerShadowVisible: false,
-        }}
+        options={eventDetailOptions}
       />
     </Stack.Navigator>
   );

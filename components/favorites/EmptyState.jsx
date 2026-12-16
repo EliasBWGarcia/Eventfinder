@@ -8,11 +8,10 @@ import {
   radii,
 } from "../../constants/theme";
 
-export default function EmptyState({ title, message }) {
+export default function EmptyState({ title }) {
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{title}</Text>
-      {message && <Text style={styles.message}>{message}</Text>}
     </View>
   );
 }
@@ -29,13 +28,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: fontSizes.callout,
     color: colors.ink,
-    textAlign: "center",
-  },
-  message: {
-    marginTop: spacing.s,
-    fontFamily: fonts.regular,
-    fontSize: fontSizes.body,
-    color: colors.inkMuted,
     textAlign: "center",
   },
 });
