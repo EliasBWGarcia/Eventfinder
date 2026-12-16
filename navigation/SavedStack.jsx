@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import FavoritesScreen from "../screens/FavoritesScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import EventDetailScreen from "../screens/EventDetailScreen";
-import { colors } from "../constants/theme";
+import { eventDetailOptions } from "./eventDetailOptions";
 
 const Stack = createNativeStackNavigator();
 
@@ -17,14 +17,7 @@ export default function SavedStack() {
       <Stack.Screen
         name="EventDetail"
         component={EventDetailScreen}
-        options={{
-          headerShown: true,
-          title: "",
-          headerBackButtonDisplayMode: "minimal",
-          headerTintColor: colors.primary,
-          headerStyle: { backgroundColor: colors.background },
-          headerShadowVisible: false,
-        }}
+        options={eventDetailOptions}
       />
     </Stack.Navigator>
   );

@@ -22,10 +22,17 @@ export const colors = {
 
   // Bag kategori-ikoner.
   tintCoffee: "#f2e5d7",
-  tintMusic: "#dcebf5",
+  tintMusic: "#fbf0c4",
   tintOutdoors: "#e5ebcf",
   tintCulture: "#ebe6f0",
   tintFilm: "#f7e1e2",
+
+  // Valgte kategori-knapper. Mørke nok til hvid tekst, undtagen den gule (musik).
+  vividCoffee: "#b4541a",
+  vividMusic: "#f5c518",
+  vividOutdoors: "#4b7a1e",
+  vividCulture: "#7b4bb3",
+  vividFilm: "#c8323c",
 };
 
 // Inter, indlæses i App.js.
@@ -37,15 +44,14 @@ export const fonts = {
 };
 
 export const fontSizes = {
-  xs: 9,
   base: 12,
   xl: 29,
   body: 13,
   subhead: 15,
   bodyLg: 14,
   callout: 16,
-  headline: 17,
   title3: 20,
+  title2: 24,
   title1: 28,
   largeTitle: 34,
 };
@@ -74,19 +80,17 @@ export const iconSizes = {
   sm: 16,
   md: 20,
   lg: 22,
+  xl: 28,
 };
 
 export const sizes = {
   touchTarget: 44, // mindste trykflade
   inputHeight: 46,
-  tabHeight: 39,
-  activeTabMinWidth: 101,
-  inactiveTabWidth: 60,
+  tabWidth: 120,
   divider: 1,
   listRow: 44,
   button: 48,
   categoryIcon: 48,
-  settingsGear: 36,
   searchHeight: 40,
   savedRow: 88,
 };

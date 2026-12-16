@@ -1,6 +1,6 @@
 import { ScrollView, Pressable, Text, StyleSheet } from "react-native";
 
-import { categories } from "../../constants/categories";
+import { categories, toggleCategory } from "../../constants/categories";
 import {
   colors,
   fonts,
@@ -17,16 +17,6 @@ export default function CategoryChips({
   setSelectedCategories,
 }) {
   const allSelected = selectedCategories.length === 0;
-
-  function toggleCategory(id) {
-    if (selectedCategories.includes(id)) {
-      setSelectedCategories(
-        selectedCategories.filter((categoryId) => categoryId !== id),
-      );
-    } else {
-      setSelectedCategories([...selectedCategories, id]);
-    }
-  }
 
   return (
     <ScrollView
@@ -45,7 +35,7 @@ export default function CategoryChips({
           pressed && styles.pressed,
         ]}
       >
-        <Text style={[styles.label, allSelected && styles.allSelectedLabel]}>
+        <Text style={[styles.label, allSelected && styles.selectedLabel]}>
           Alle
         </Text>
       </Pressable>
@@ -57,17 +47,27 @@ export default function CategoryChips({
             key={category.id}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: selected }}
-            onPress={() => toggleCategory(category.id)}
+            onPress={() =>
+              setSelectedCategories(
+                toggleCategory(selectedCategories, category.id),
+              )
+            }
             style={({ pressed }) => [
               styles.chip,
               selected && {
-                backgroundColor: category.tint,
-                borderColor: category.tint,
+                backgroundColor: category.vivid,
+                borderColor: category.vivid,
               },
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.label, selected && styles.selectedLabel]}>
+            <Text
+              style={[
+                styles.label,
+                selected && styles.selectedLabel,
+                selected && category.vividText && { color: category.vividText },
+              ]}
+            >
               {category.label}
             </Text>
           </Pressable>
@@ -103,10 +103,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   selectedLabel: {
-    fontFamily: fonts.semibold,
-    color: colors.text,
-  },
-  allSelectedLabel: {
     fontFamily: fonts.semibold,
     color: colors.surface,
   },
