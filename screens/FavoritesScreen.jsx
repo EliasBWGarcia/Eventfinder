@@ -11,7 +11,6 @@ import {
   StyleSheet,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -30,8 +29,6 @@ import {
   iconSizes,
   sizes,
 } from "../constants/theme";
-
-const SETTINGS_GEAR = require("../assets/settings/settings-gear.png");
 
 // Gemte-fanen.
 export default function FavoritesScreen({ navigation }) {
@@ -86,7 +83,11 @@ export default function FavoritesScreen({ navigation }) {
           pressed && styles.pressed,
         ]}
       >
-        <Image source={SETTINGS_GEAR} style={styles.settingsGear} />
+        <Ionicons
+          name="settings-outline"
+          size={iconSizes.xl}
+          color={colors.primary}
+        />
       </Pressable>
     </View>
   );
@@ -240,12 +241,6 @@ const styles = StyleSheet.create({
     height: sizes.touchTarget,
     alignItems: "center",
     justifyContent: "center",
-  },
-  settingsGear: {
-    width: sizes.settingsGear,
-    height: sizes.settingsGear,
-    // Spejlvendt i designet.
-    transform: [{ scaleX: -1 }],
   },
   pressed: {
     opacity: 0.7,
