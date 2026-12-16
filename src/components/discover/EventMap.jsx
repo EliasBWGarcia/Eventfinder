@@ -13,7 +13,7 @@ import {
   shadows,
 } from "../../constants/theme";
 
-const LOCATE = require("../../assets/discover/locate.svg");
+const LOCATE = require("../../../assets/discover/locate.svg");
 
 // Det centrale København. Bruges også, når adgang til placering er afvist.
 const CITY_REGION = {

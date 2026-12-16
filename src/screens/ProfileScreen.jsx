@@ -29,8 +29,8 @@ import {
   sizes,
 } from "../constants/theme";
 
-const BACK_CHEVRON = require("../assets/profile/back-chevron.svg");
-const CAMERA = require("../assets/profile/camera.svg");
+const BACK_CHEVRON = require("../../assets/profile/back-chevron.svg");
+const CAMERA = require("../../assets/profile/camera.svg");
 const PHOTO_SIZE = 92;
 const CAMERA_BADGE_SIZE = 30;
 // Kvadratisk beskæring og en mindre fil, så uploaden går hurtigt.

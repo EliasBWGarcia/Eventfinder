@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 
 import SettingsRow from "./SettingsRow";
-import appConfig from "../../app.json";
+import appConfig from "../../../app.json";
 import {
   colors,
   fonts,
