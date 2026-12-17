@@ -1,7 +1,5 @@
 import { useState } from "react";
 import {
-  Animated,
-  PanResponder,
   View,
   Text,
   Pressable,
@@ -10,6 +8,14 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { getCategory } from "../../constants/categories";
 import { formatEventTime } from "../../utils/formatEvent";
@@ -29,101 +35,105 @@ const SLIDE_MS = 180;
 export default function EventPopup({ events, onOpen, onClose }) {
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
-  const [dragX] = useState(() => new Animated.Value(0));
+  const dragX = useSharedValue(0);
 
   const current = Math.min(index, events.length - 1);
   const event = events[current];
   const category = getCategory(event.category);
 
-  function slideTo(toValue, onDone) {
-    Animated.timing(dragX, {
-      toValue,
-      duration: SLIDE_MS,
-      useNativeDriver: true,
-    }).start(onDone);
+  const hasNext = current < events.length - 1;
+  const hasPrevious = current > 0;
+
+  function showEvent(step) {
+    setIndex(current + step);
+    dragX.value = step * width;
+    dragX.value = withTiming(0, { duration: SLIDE_MS });
   }
 
-  function changeEvent(step) {
-    slideTo(-step * width, ({ finished }) => {
-      if (!finished) return;
-      setIndex(current + step);
-      dragX.setValue(step * width);
-      slideTo(0);
+  const pan = Gesture.Pan()
+    .enabled(events.length > 1)
+    .activeOffsetX([-spacing.sm, spacing.sm])
+    .onUpdate((drag) => {
+      dragX.value = drag.translationX;
+    })
+    .onEnd((drag, success) => {
+      const step = drag.translationX < 0 ? 1 : -1;
+      const draggedFar = Math.abs(drag.translationX) > width / 4;
+      const canChange = step === 1 ? hasNext : hasPrevious;
+
+      if (success && draggedFar && canChange) {
+        dragX.value = withTiming(
+          -step * width,
+          { duration: SLIDE_MS },
+          (finished) => {
+            if (finished) scheduleOnRN(showEvent, step);
+          },
+        );
+      } else {
+        dragX.value = withSpring(0);
+      }
     });
-  }
 
-  const panResponder = PanResponder.create({
-    onMoveShouldSetPanResponder: (_, { dx, dy }) =>
-      events.length > 1 &&
-      Math.abs(dx) > spacing.sm &&
-      Math.abs(dx) > Math.abs(dy),
-    onPanResponderMove: (_, { dx }) => dragX.setValue(dx),
-    onPanResponderRelease: (_, { dx }) => {
-      const step = dx < 0 ? 1 : -1;
-      const draggedFar = Math.abs(dx) > width / 4;
-      if (draggedFar && events[current + step]) changeEvent(step);
-      else slideTo(0);
-    },
-    onPanResponderTerminate: () => slideTo(0),
-  });
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: dragX.value }],
+  }));
 
   return (
-    <Animated.View
-      {...panResponder.panHandlers}
-      style={[styles.card, { transform: [{ translateX: dragX }] }]}
-    >
-      <Pressable
-        onPress={() => onOpen(event)}
-        accessibilityRole="button"
-        accessibilityLabel={`Vis detaljer om ${event.title}`}
-        style={({ pressed }) => [styles.content, pressed && styles.pressed]}
-      >
-        {event.imageUrl ? (
-          <Image
-            source={{ uri: event.imageUrl }}
-            style={styles.thumbnail}
-            contentFit="cover"
-          />
-        ) : (
-          <View style={[styles.iconBox, { backgroundColor: category.tint }]}>
-            <Image source={category.listIcon} style={styles.icon} />
-          </View>
-        )}
-
-        <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={2}>
-            {event.title}
-          </Text>
-          <Text style={[styles.info, styles.place]} numberOfLines={1}>
-            {event.location?.name}
-          </Text>
-          <Text style={styles.info} numberOfLines={1}>
-            {formatEventTime(event.startsAt)}
-          </Text>
-          {events.length > 1 && (
-            <Text style={styles.position}>
-              {current + 1} af {events.length}
-            </Text>
+    <GestureDetector gesture={pan}>
+      <Animated.View style={[styles.card, animatedStyle]}>
+        <Pressable
+          onPress={() => onOpen(event)}
+          accessibilityRole="button"
+          accessibilityLabel={`Vis detaljer om ${event.title}`}
+          style={({ pressed }) => [styles.content, pressed && styles.pressed]}
+        >
+          {event.imageUrl ? (
+            <Image
+              source={{ uri: event.imageUrl }}
+              style={styles.thumbnail}
+              contentFit="cover"
+            />
+          ) : (
+            <View style={[styles.iconBox, { backgroundColor: category.tint }]}>
+              <Image source={category.listIcon} style={styles.icon} />
+            </View>
           )}
-        </View>
 
-        <Ionicons
-          name="chevron-forward"
-          size={iconSizes.md}
-          color={colors.textMuted}
-        />
-      </Pressable>
+          <View style={styles.text}>
+            <Text style={styles.title} numberOfLines={2}>
+              {event.title}
+            </Text>
+            <Text style={[styles.info, styles.place]} numberOfLines={1}>
+              {event.location?.name}
+            </Text>
+            <Text style={styles.info} numberOfLines={1}>
+              {formatEventTime(event.startsAt)}
+            </Text>
+            {events.length > 1 && (
+              <Text style={styles.position}>
+                {current + 1} af {events.length}
+              </Text>
+            )}
+          </View>
 
-      <Pressable
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel="Luk"
-        hitSlop={spacing.sm}
-        style={styles.close}
-      >
-        <Ionicons name="close" size={iconSizes.sm} color={colors.textMuted} />
-      </Pressable>
-    </Animated.View>
+          <Ionicons
+            name="chevron-forward"
+            size={iconSizes.md}
+            color={colors.textMuted}
+          />
+        </Pressable>
+
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Luk"
+          hitSlop={spacing.sm}
+          style={styles.close}
+        >
+          <Ionicons name="close" size={iconSizes.sm} color={colors.textMuted} />
+        </Pressable>
+      </Animated.View>
+    </GestureDetector>
   );
 }
 

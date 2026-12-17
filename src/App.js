@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
   useFonts,
@@ -25,23 +26,25 @@ export default function App() {
   if (!fontsLoaded) return null;
 
   return (
-    <SafeAreaProvider>
-      {screen === "welcome" && (
-        <WelcomeScreen
-          selectedCategories={selectedCategories}
-          setSelectedCategories={setSelectedCategories}
-          onNext={() => setScreen("app")}
-        />
-      )}
-
-      {screen === "app" && (
-        <NavigationContainer>
-          <AppNavigator
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        {screen === "welcome" && (
+          <WelcomeScreen
             selectedCategories={selectedCategories}
             setSelectedCategories={setSelectedCategories}
+            onNext={() => setScreen("app")}
           />
-        </NavigationContainer>
-      )}
-    </SafeAreaProvider>
+        )}
+
+        {screen === "app" && (
+          <NavigationContainer>
+            <AppNavigator
+              selectedCategories={selectedCategories}
+              setSelectedCategories={setSelectedCategories}
+            />
+          </NavigationContainer>
+        )}
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
