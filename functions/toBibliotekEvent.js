@@ -1,4 +1,4 @@
-const THREE_HOURS = 3 * 60 * 60 * 1000;
+import { THREE_HOURS } from "./toEvent.js";
 
 export function toBibliotekEvent(event, coordinates) {
   const startsAt = new Date(event.date_time.start);
