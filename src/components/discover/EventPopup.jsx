@@ -29,10 +29,8 @@ const SLIDE_MS = 180;
 export default function EventPopup({ events, onOpen, onClose }) {
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
-  // Hvor langt pop op'en er trukket til siden. 0 = på plads.
   const [dragX] = useState(() => new Animated.Value(0));
 
-  // Et filter kan gøre listen kortere, så vi holder os inden for den.
   const current = Math.min(index, events.length - 1);
   const event = events[current];
   const category = getCategory(event.category);
@@ -45,11 +43,8 @@ export default function EventPopup({ events, onOpen, onClose }) {
     }).start(onDone);
   }
 
-  // step er 1 for det næste event og -1 for det forrige.
   function changeEvent(step) {
-    // Glid ud af skærmen, skift event, og glid ind fra den modsatte side.
     slideTo(-step * width, ({ finished }) => {
-      // Fanger fingeren pop op'en undervejs, skifter vi ikke event.
       if (!finished) return;
       setIndex(current + step);
       dragX.setValue(step * width);
@@ -57,10 +52,7 @@ export default function EventPopup({ events, onOpen, onClose }) {
     });
   }
 
-  // Fingeren og animationen styrer den samme dragX,
-  // så pop op'en glider videre derfra, hvor fingeren slipper.
   const panResponder = PanResponder.create({
-    // Tag kun vandrette træk, så et tryk stadig åbner eventet.
     onMoveShouldSetPanResponder: (_, { dx, dy }) =>
       events.length > 1 &&
       Math.abs(dx) > spacing.sm &&
@@ -136,8 +128,6 @@ export default function EventPopup({ events, onOpen, onClose }) {
 }
 
 const styles = StyleSheet.create({
-  // Sidder nederst på kortet, lige over kortets logo og "Legal"-linket.
-  // Apple og Google kræver, at de er synlige.
   card: {
     position: "absolute",
     left: spacing.lg,

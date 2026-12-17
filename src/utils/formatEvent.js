@@ -1,4 +1,3 @@
-// Laver `startsAt` (en Firestore-dato) om til fx "fre. 18. dec. kl. 20.00".
 export function formatEventTime(startsAt) {
   if (!startsAt) return "";
   const date = startsAt.toDate();
@@ -19,12 +18,12 @@ export function formatEventTime(startsAt) {
 export function toPlainText(text) {
   if (!text) return "";
   return text
-    .replace(/<\/p>/gi, "\n\n") // slut på afsnit → tom linje
-    .replace(/<(br|\/div|\/li|\/h[1-6])[^>]*>/gi, "\n") // andre linjeskift
-    .replace(/<[^>]+>/g, "") // fjern alle andre tags
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<(br|\/div|\/li|\/h[1-6])[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)) // fx &#128197; → 📅
-    .replace(/\n\s*\n/g, "\n\n") // højst én tom linje i træk
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code))
+    .replace(/\n\s*\n/g, "\n\n")
     .trim();
 }

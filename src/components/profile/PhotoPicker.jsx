@@ -10,7 +10,6 @@ import { colors, fonts, fontSizes } from "../../constants/theme";
 const CAMERA = require("../../../assets/profile/camera.svg");
 const PHOTO_SIZE = 92;
 const CAMERA_BADGE_SIZE = 30;
-// Kvadratisk beskæring og en mindre fil, så uploaden går hurtigt.
 const PICKER_OPTIONS = { allowsEditing: true, aspect: [1, 1], quality: 0.5 };
 
 export default function PhotoPicker({ user, photoUrl, onPhotoChange }) {
@@ -38,7 +37,6 @@ export default function PhotoPicker({ user, photoUrl, onPhotoChange }) {
       const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);
       if (!result.canceled) savePhoto(result.assets[0].uri);
     } catch {
-      // Fx i iOS-simulatoren, som ikke har et kamera.
       Alert.alert("Kameraet kunne ikke åbnes");
     }
   }
@@ -52,7 +50,6 @@ export default function PhotoPicker({ user, photoUrl, onPhotoChange }) {
     setUploadingPhoto(true);
     try {
       await uploadProfilePhoto(user.uid, imageUri);
-      // Vis billedet fra telefonen med det samme i stedet for at hente det ned igen.
       onPhotoChange(imageUri);
     } catch {
       Alert.alert("Kunne ikke gemme billedet", "Prøv igen.");

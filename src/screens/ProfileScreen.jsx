@@ -24,13 +24,10 @@ import { formatBirthday, isValidBirthday } from "../utils/birthday";
 import { colors, fonts, fontSizes, spacing, radii } from "../constants/theme";
 
 export default function ProfileScreen({ navigation }) {
-  // Skærmen kan kun åbnes, når brugeren er logget ind.
-  // user er null et kort øjeblik, indtil Firebase har svaret.
   const { user } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [birthday, setBirthday] = useState("");
-  // null, indtil vi har spurgt telefonen.
   const [locationOn, setLocationOn] = useState(null);
   const [saving, setSaving] = useState(false);
   const [photoUrl, setPhotoUrl] = useState(null);
@@ -140,7 +137,6 @@ export default function ProfileScreen({ navigation }) {
           onChangeText={(text) => setBirthday(formatBirthday(text))}
         />
 
-        {/* Telefonen styrer tilladelserne, så de to første åbner dens indstillinger. */}
         <View style={styles.list}>
           <SettingsRow
             label="Notifikationer"

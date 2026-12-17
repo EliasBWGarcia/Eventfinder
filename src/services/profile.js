@@ -7,7 +7,6 @@ export async function getProfile(uid) {
   return snapshot.exists() ? snapshot.data() : {};
 }
 
-// merge bevarer andre felter på profilen, som vi tilføjer senere.
 export function saveProfile(uid, { firstName, lastName, birthday }) {
   return setDoc(
     doc(db, "users", uid),
@@ -21,7 +20,6 @@ export async function uploadProfilePhoto(uid, imageUri) {
 
   const response = await fetch(imageUri);
   const blob = await response.blob();
-  // På iOS har en lokal fil ingen type, og storage.rules afviser alt, der ikke er et billede.
   await uploadBytes(ref(storage, `profile-images/${fileName}`), blob, {
     contentType: "image/jpeg",
   });

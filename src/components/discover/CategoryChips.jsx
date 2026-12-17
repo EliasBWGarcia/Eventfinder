@@ -22,7 +22,6 @@ export default function CategoryChips({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
     >
-      {/* "Alle" rydder valget, så alle events vises, også dem uden for de fem kategorier. */}
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: allSelected }}

@@ -33,7 +33,6 @@ export default function FavoritesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { user, loading } = useAuth();
 
-  // Favoritens id er eventets id, så detaljesiden kan hente eventet.
   function handleOpenFavorite(eventId) {
     navigation.navigate("EventDetail", { eventId });
   }
@@ -61,8 +60,6 @@ export default function FavoritesScreen({ navigation }) {
     <View style={styles.screen}>
       <StatusBar style="dark" />
 
-      {/* Logget ind: favoritterne er en FlatList, som selv kan scrolle.
-          En FlatList må ikke ligge inde i en ScrollView, så login har sin egen ScrollView. */}
       {user ? (
         <SavedEvents
           user={user}
@@ -91,11 +88,8 @@ export default function FavoritesScreen({ navigation }) {
 
 function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
   const [query, setQuery] = useState("");
-  // null, indtil den første liste er hentet.
   const [favorites, setFavorites] = useState(null);
 
-  // Lyt på favoritterne, så listen opdateres, så snart et event gemmes eller fjernes.
-  // Lytteren stoppes igen, når skærmen lukker, eller brugeren logger ud (så forsvinder SavedEvents).
   useEffect(() => {
     const unsubscribe = listenToFavorites(user.uid, setFavorites);
     return unsubscribe;
@@ -103,12 +97,9 @@ function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
 
   const search = query.trim().toLowerCase();
   const shownFavorites = (favorites ?? []).filter((favorite) =>
-    // ?? "" så en favorit uden titel ikke får søgningen til at crashe.
     (favorite.title ?? "").toLowerCase().includes(search),
   );
 
-  // Spørger først, fordi noten slettes sammen med favoritten.
-  // Listen opdaterer sig selv bagefter, fordi vi lytter på favoritterne.
   function handleDelete(favorite) {
     Alert.alert("Fjern fra Gemte?", "En eventuel note bliver også slettet.", [
       { text: "Annuller", style: "cancel" },

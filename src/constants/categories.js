@@ -1,7 +1,5 @@
 import { colors } from "./theme";
 
-// Hver kategori viser de navne, som Billetto og bibliotekerne bruger.
-// tint er den lyse baggrund, og vivid er farven på den valgte knap på kortet.
 export const categories = [
   {
     id: "food_drink",
@@ -17,7 +15,7 @@ export const categories = [
     listIcon: require("../../assets/categories/stop-music.svg"),
     tint: colors.tintMusic,
     vivid: colors.vividMusic,
-    vividText: colors.text, // hvid tekst kan ikke læses på gul
+    vividText: colors.text,
     names: ["music", "Musik"],
   },
   {

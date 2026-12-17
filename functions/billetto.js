@@ -1,5 +1,5 @@
 const FIRST_PAGE = "https://billetto.dk/api/v3/public/events?limit=100";
-const COPENHAGEN = "Byen København"; // Billettos underregion, dækker også Frederiksberg, Valby, Vanløse osv.
+const COPENHAGEN = "Byen København";
 export const DAYS_AHEAD = 30;
 
 export async function fetchAllEvents(keypair) {

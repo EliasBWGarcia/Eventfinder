@@ -30,7 +30,6 @@ export default function FavoriteSection({ event }) {
   const { user, loading } = useAuth();
   const [saved, setSaved] = useState(false);
   const [savingFavorite, setSavingFavorite] = useState(false);
-  // Den gemte note og teksten i inputfeltet. draft er null, når feltet er lukket.
   const [note, setNote] = useState("");
   const [draft, setDraft] = useState(null);
   const [savingNote, setSavingNote] = useState(false);
@@ -53,7 +52,6 @@ export default function FavoriteSection({ event }) {
     loadFavorite();
     return () => {
       active = false;
-      // Logger brugeren ud, må siden ikke blive ved med at vise "Gemt" og noten.
       setSaved(false);
       setNote("");
       setDraft(null);
@@ -73,7 +71,6 @@ export default function FavoriteSection({ event }) {
     try {
       if (saved) {
         await removeFavorite(user.uid, event.id);
-        // Noten slettes sammen med favoritten.
         setNote("");
         setDraft(null);
       } else {
@@ -87,7 +84,6 @@ export default function FavoriteSection({ event }) {
     }
   }
 
-  // En tom tekst sletter noten.
   async function handleSaveNote(newNote) {
     setSavingNote(true);
     try {
@@ -187,7 +183,6 @@ export default function FavoriteSection({ event }) {
             placeholder="Skriv en note til dig selv"
             placeholderTextColor={colors.inkMuted}
             multiline
-            // Telefonen retter efter tastaturets sprog, som ikke altid er dansk.
             autoCorrect={false}
             autoFocus
             editable={!savingNote}

@@ -15,7 +15,6 @@ import {
 
 const LOCATE = require("../../../assets/discover/locate.svg");
 
-// Det centrale København. Bruges også, når adgang til placering er afvist.
 const CITY_REGION = {
   latitude: 55.6761,
   longitude: 12.5683,
@@ -30,8 +29,6 @@ const USER_ZOOM = {
 
 const ANIMATION_MS = 500;
 
-// Skjuler butikker, restauranter, busstoppesteder osv. på Android (Google Maps),
-// så kun vores egne markører skiller sig ud. iOS bruger i stedet showsPointsOfInterests.
 const QUIET_MAP_STYLE = [
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   {
@@ -46,7 +43,6 @@ export default function EventMap({ places, onSelectPlace, onPressMap }) {
   const [location, setLocation] = useState(null);
 
   useEffect(() => {
-    // Ignorér resultatet, hvis skærmen er lukket.
     let active = true;
 
     async function loadLocation() {
@@ -100,7 +96,6 @@ export default function EventMap({ places, onSelectPlace, onPressMap }) {
         showsBuildings={false}
         customMapStyle={QUIET_MAP_STYLE}
         onPress={(e) => {
-          // På iOS får kortet også trykket, når der trykkes på en markør. Det tryk ignoreres.
           if (e.nativeEvent.action === "marker-press") return;
           onPressMap();
         }}

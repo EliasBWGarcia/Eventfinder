@@ -13,21 +13,16 @@ import {
 
 import { db } from "./firebase";
 
-// Stien til én favorit. Eventets id bruges som dokumentets id,
-// så det samme event ikke kan gemmes to gange.
 function favoriteRef(uid, eventId) {
   return doc(db, "users", uid, "favorites", eventId);
 }
 
-// Gemmer en kopi af de felter, Gemte-listen skal vise,
-// så listen ikke behøver at hente hvert event for sig.
 export function addFavorite(uid, event) {
   return setDoc(favoriteRef(uid, event.id), {
     title: event.title,
     category: event.category,
     location: event.location,
     startsAt: event.startsAt,
-    // Tidspunktet sættes af Firestore, ikke af telefonens ur.
     savedAt: serverTimestamp(),
   });
 }
@@ -62,7 +57,6 @@ export function listenToFavorites(uid, callback) {
     },
     (err) => {
       console.warn("Could not listen to favorites:", err.message);
-      // Giver en tom liste videre, så Gemte ikke bliver ved med at vise spinneren.
       callback([]);
     },
   );

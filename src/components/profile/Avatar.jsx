@@ -15,8 +15,6 @@ export default function Avatar({ photoUrl, size }) {
     );
   }
 
-  // cachePolicy "none": filnavnet er det samme, når billedet skiftes,
-  // så en gemt kopi kunne være det gamle billede.
   return <Image source={photoUrl} style={circle} cachePolicy="none" />;
 }
 

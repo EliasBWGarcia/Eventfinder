@@ -1,5 +1,3 @@
-// Farver, skrifttyper og størrelser fra Figma-designet. Brug dem i stedet for faste værdier.
-
 export const colors = {
   background: "#fafaf5",
   surface: "#ffffff",
@@ -7,26 +5,23 @@ export const colors = {
   primary: "#245c85",
   text: "#213d34",
   textMuted: "#788077",
-  highlight: "#e9eed8", // lysegrøn baggrund, fx på knappen Gemt
+  highlight: "#e9eed8",
 
-  // Bruges af Gemte og Konto.
-  canvas: "#f7f8f4", // skærmens baggrund
-  ink: "#202b28", // primær tekst
-  inkMuted: "#52605a", // sekundær tekst
-  inkSoft: "#657563", // diskret hjælpetekst
-  line: "#daddd8", // skillelinjer
-  rowDivider: "#e4e7e2", // skillelinjer mellem rækker i lister
-  danger: "#a52825", // Log ud
-  fill: "#e9ece7", // søgefelter
+  canvas: "#f7f8f4",
+  ink: "#202b28",
+  inkMuted: "#52605a",
+  inkSoft: "#657563",
+  line: "#daddd8",
+  rowDivider: "#e4e7e2",
+  danger: "#a52825",
+  fill: "#e9ece7",
 
-  // Bag kategori-ikoner.
   tintCoffee: "#f2e5d7",
   tintMusic: "#fbf0c4",
   tintOutdoors: "#e5ebcf",
   tintCulture: "#ebe6f0",
   tintFilm: "#f7e1e2",
 
-  // Valgte kategori-knapper. Mørke nok til hvid tekst, undtagen den gule (musik).
   vividCoffee: "#b4541a",
   vividMusic: "#f5c518",
   vividOutdoors: "#4b7a1e",
@@ -34,7 +29,6 @@ export const colors = {
   vividFilm: "#c8323c",
 };
 
-// Inter, indlæses i App.js.
 export const fonts = {
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",
@@ -70,7 +64,7 @@ export const radii = {
   md: 15,
   lg: 14,
   xl: 16,
-  full: 999, // piller og cirkler
+  full: 999,
 };
 
 export const iconSizes = {
@@ -81,7 +75,7 @@ export const iconSizes = {
 };
 
 export const sizes = {
-  touchTarget: 44, // mindste trykflade
+  touchTarget: 44,
   inputHeight: 46,
   divider: 1,
   listRow: 44,

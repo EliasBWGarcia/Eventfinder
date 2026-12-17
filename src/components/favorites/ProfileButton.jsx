@@ -9,8 +9,6 @@ import { sizes } from "../../constants/theme";
 export default function ProfileButton({ user, onPress }) {
   const [photoUrl, setPhotoUrl] = useState(null);
 
-  // useFocusEffect kører også, når man kommer tilbage fra Konto,
-  // så et nyt billede vises med det samme.
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -22,7 +20,6 @@ export default function ProfileButton({ user, onPress }) {
           const url = await getProfilePhotoUrl(photoFileName);
           if (active) setPhotoUrl(url);
         } catch (err) {
-          // Knappen virker stadig, den viser bare person-ikonet.
           console.warn("Could not get profile photo:", err.message);
         }
       }

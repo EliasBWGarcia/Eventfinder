@@ -36,7 +36,6 @@ export default function DiscoverScreen({
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  // Nøglen på det sted, hvis pop op vises, eller null.
   const [selectedKey, setSelectedKey] = useState(null);
 
   useEffect(() => {
@@ -64,10 +63,8 @@ export default function DiscoverScreen({
   const search = query.trim().toLowerCase();
 
   const filteredEvents = events.filter((event) => {
-    // ?? "" så et event uden titel ikke får søgningen til at crashe.
     if (!(event.title ?? "").toLowerCase().includes(search)) return false;
 
-    // Medtag events, der overlapper en del af perioden.
     if (!event.startsAt || !event.endsAt) return false;
     const startsAt = event.startsAt.toDate();
     const endsAt = event.endsAt.toDate();
@@ -78,7 +75,6 @@ export default function DiscoverScreen({
     return selectedCategories.includes(category.id);
   });
 
-  // Stedet findes ud fra nøglen, så pop op'en altid følger filtrene.
   const places = groupByPlace(filteredEvents);
   const selectedPlace = places.find((place) => place.key === selectedKey);
 
@@ -117,7 +113,6 @@ export default function DiscoverScreen({
 
         {selectedPlace && (
           <EventPopup
-            // En ny key starter forfra på det første event, når man vælger et andet sted.
             key={selectedPlace.key}
             events={selectedPlace.events}
             onClose={() => setSelectedKey(null)}

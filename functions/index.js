@@ -16,16 +16,14 @@ const geoapifyKey = defineSecret("GEOAPIFY_API_KEY");
 
 export const syncEvents = onSchedule(
   {
-    schedule: "0 6 * * *", // minut 0, time 6, hver dag
+    schedule: "0 6 * * *",
     timeZone: "Europe/Copenhagen",
     timeoutSeconds: 300,
-    // Kør i Europa, tæt på brugerne, og aldrig i mere end én instans, så prisen holdes nede.
     region: "europe-west1",
     maxInstances: 1,
     secrets: [billettoKeypair, geoapifyKey],
   },
   async () => {
-    // Giv begge kilder en chance for at køre, før en fejl meldes.
     let failed = false;
 
     try {
@@ -45,7 +43,6 @@ export const syncEvents = onSchedule(
       const apiKey = geoapifyKey.value();
 
       for (const item of events) {
-        // En fejl fra Geoapify må kun springe dette ene event over, ikke stoppe resten.
         let coordinates;
         try {
           coordinates = await getCoordinates(item.address, apiKey);

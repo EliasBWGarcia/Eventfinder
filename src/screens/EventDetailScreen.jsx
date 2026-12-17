@@ -32,7 +32,6 @@ export default function EventDetailScreen({ route }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    // Ignorér resultatet, hvis siden er lukket.
     let active = true;
 
     async function loadEvent() {
@@ -78,7 +77,6 @@ export default function EventDetailScreen({ route }) {
 
   return (
     <View style={styles.screen}>
-      {/* "handled" gør, at et tryk på Gem virker, selvom tastaturet er åbent. */}
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"

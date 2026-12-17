@@ -63,7 +63,6 @@ export default function PeriodFilter({ selectedPeriod, onSelectPeriod }) {
       >
         <Pressable
           style={styles.backdrop}
-          // Ellers læser en skærmlæser hele menuen som én knap.
           accessible={false}
           onPress={() => setMenuOpen(false)}
         >
@@ -114,7 +113,6 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.surface,
   },
-  // Fylder hele skærmen, så et tryk uden for menuen lukker den.
   backdrop: {
     flex: 1,
     alignItems: "center",

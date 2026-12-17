@@ -1,6 +1,5 @@
 export const THREE_HOURS = 3 * 60 * 60 * 1000;
 
-// Laver ét event fra Billetto om til appens eventformat (se "Appens eventformat" i docs/KANBAN.md).
 export function toEvent(billettoEvent) {
   const startsAt = new Date(billettoEvent.startdate);
   const location = billettoEvent.location ?? {};

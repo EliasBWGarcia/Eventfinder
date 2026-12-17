@@ -14,8 +14,6 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// `event` er en favorit: { id, title, category, location: { name }, startsAt },
-// hvor `category` er kildens kategori, fx Billettos.
 export default function SavedEventRow({
   event,
   onPress,

@@ -2,19 +2,15 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Gæster kan læse events. Kun syncEvents (backend) skriver dem.
     match /events/{eventId} {
       allow read: if true;
       allow write: if false;
     }
 
-    // Hver bruger kan kun læse og skrive sin egen profil og alt under den,
-    // fx favoritterne i users/{uid}/favorites.
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Alt andet forbliver lukket.
     match /{document=**} {
       allow read, write: if false;
     }
