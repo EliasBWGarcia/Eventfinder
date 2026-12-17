@@ -54,7 +54,6 @@ export const categories = [
   },
 ];
 
-// Bruges til alle andre kategorier.
 const FALLBACK_CATEGORY = {
   id: "other",
   label: "Andet",
@@ -62,14 +61,12 @@ const FALLBACK_CATEGORY = {
   tint: colors.highlight,
 };
 
-// Vælger eller fravælger en kategori og returnerer den nye liste.
 export function toggleCategory(selectedCategories, id) {
   return selectedCategories.includes(id)
     ? selectedCategories.filter((categoryId) => categoryId !== id)
     : [...selectedCategories, id];
 }
 
-// Tager en kategori fra kilden, fx "music", og returnerer appens kategori.
 export function getCategory(name) {
   return (
     categories.find((category) => category.names.includes(name)) ??

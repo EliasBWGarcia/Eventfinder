@@ -4,8 +4,6 @@ import { Image } from "expo-image";
 
 import { colors } from "../../constants/theme";
 
-// Rundt profilbillede. Uden et billede vises et person-ikon.
-// Bruges både i toppen af Gemte og på Konto.
 export default function Avatar({ photoUrl, size }) {
   const circle = { width: size, height: size, borderRadius: size / 2 };
 

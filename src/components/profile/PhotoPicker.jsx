@@ -13,11 +13,9 @@ const CAMERA_BADGE_SIZE = 30;
 // Kvadratisk beskæring og en mindre fil, så uploaden går hurtigt.
 const PICKER_OPTIONS = { allowsEditing: true, aspect: [1, 1], quality: 0.5 };
 
-// Profilbilledet på Konto. Tager eller vælger et billede og uploader det.
 export default function PhotoPicker({ user, photoUrl, onPhotoChange }) {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
-  // Et tryk på billedet lader brugeren vælge mellem kameraet og albummet.
   function handlePhotoPress() {
     Alert.alert("Profilbillede", undefined, [
       { text: "Tag et billede", onPress: takePhoto },

@@ -1,12 +1,7 @@
-// Taler med Billettos API. Bruges af syncEvents (K2).
-
 const FIRST_PAGE = "https://billetto.dk/api/v3/public/events?limit=100";
 const COPENHAGEN = "Byen København"; // Billettos underregion, dækker også Frederiksberg, Valby, Vanløse osv.
-// Bruges også af bibliotek.js, så begge kilder henter det samme vindue.
 export const DAYS_AHEAD = 30;
 
-// Henter alle events fra Billetto. API'et returnerer 100 ad gangen,
-// så vi følger next_url, indtil der ikke er flere sider.
 export async function fetchAllEvents(keypair) {
   const events = [];
   let url = FIRST_PAGE;
@@ -28,7 +23,6 @@ export async function fetchAllEvents(keypair) {
   return events;
 }
 
-// True, hvis eventet er i København og starter mellem i dag og om 30 dage.
 export function isRelevant(event) {
   const start = new Date(event.startdate);
 

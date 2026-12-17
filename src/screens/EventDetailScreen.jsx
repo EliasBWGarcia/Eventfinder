@@ -25,14 +25,12 @@ import {
   sizes,
 } from "../constants/theme";
 
-// Detaljeside for ét event. Åbnes fra pop op'en på kortet med { eventId }.
 export default function EventDetailScreen({ route }) {
   const { eventId } = route.params;
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // Hent eventet fra Firestore, når siden åbnes.
   useEffect(() => {
     // Ignorér resultatet, hvis siden er lukket.
     let active = true;

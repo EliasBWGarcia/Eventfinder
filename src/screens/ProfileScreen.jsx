@@ -23,7 +23,6 @@ import {
 import { formatBirthday, isValidBirthday } from "../utils/birthday";
 import { colors, fonts, fontSizes, spacing, radii } from "../constants/theme";
 
-// Konto: brugerens billede, navn, fødselsdag og indstillinger. Åbnes fra profilbilledet i Gemte.
 export default function ProfileScreen({ navigation }) {
   // Skærmen kan kun åbnes, når brugeren er logget ind.
   // user er null et kort øjeblik, indtil Firebase har svaret.
@@ -36,7 +35,6 @@ export default function ProfileScreen({ navigation }) {
   const [saving, setSaving] = useState(false);
   const [photoUrl, setPhotoUrl] = useState(null);
 
-  // Udfyld det, brugeren har gemt før.
   useEffect(() => {
     async function loadProfile() {
       try {
@@ -55,7 +53,6 @@ export default function ProfileScreen({ navigation }) {
     if (user) loadProfile();
   }, [user]);
 
-  // Vis, om appen må bruge telefonens placering.
   useEffect(() => {
     Location.getForegroundPermissionsAsync()
       .then(({ granted }) => setLocationOn(granted))
@@ -74,7 +71,6 @@ export default function ProfileScreen({ navigation }) {
   }
 
   async function handleSave() {
-    // Fødselsdagen er valgfri, men skal være en rigtig dato, hvis den er udfyldt.
     if (birthday && !isValidBirthday(birthday)) {
       Alert.alert("Ugyldig fødselsdag", "Skriv den som dag, måned og år.");
       return;

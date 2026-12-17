@@ -2,7 +2,6 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "./firebase";
 
-// Hver bruger har ét profildokument: users/{uid}.
 export async function getProfile(uid) {
   const snapshot = await getDoc(doc(db, "users", uid));
   return snapshot.exists() ? snapshot.data() : {};
@@ -17,12 +16,9 @@ export function saveProfile(uid, { firstName, lastName, birthday }) {
   );
 }
 
-// Uploader billedet til profile-images/{uid}.jpg i Storage
-// og gemmer filnavnet på profilen.
 export async function uploadProfilePhoto(uid, imageUri) {
   const fileName = `${uid}.jpg`;
 
-  // Læs billedet fra telefonen som en blob, som Storage kan uploade.
   const response = await fetch(imageUri);
   const blob = await response.blob();
   // På iOS har en lokal fil ingen type, og storage.rules afviser alt, der ikke er et billede.
@@ -37,7 +33,6 @@ export async function uploadProfilePhoto(uid, imageUri) {
   );
 }
 
-// Henter et link til billedet, som Image-komponenten kan vise.
 export function getProfilePhotoUrl(fileName) {
   return getDownloadURL(ref(storage, `profile-images/${fileName}`));
 }

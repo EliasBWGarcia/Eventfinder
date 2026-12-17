@@ -23,7 +23,6 @@ export default function SavedEventRow({
   showDivider = false,
 }) {
   const category = getCategory(event.category);
-  // Fx "Eat & drink · Torvehallerne".
   const info = [category.label, event.location?.name]
     .filter(Boolean)
     .join(" · ");

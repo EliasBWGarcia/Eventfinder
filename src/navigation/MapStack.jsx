@@ -6,7 +6,6 @@ import { eventDetailOptions } from "./eventDetailOptions";
 
 const Stack = createNativeStackNavigator();
 
-// Kort-fanen: kortet først og detaljesiden ovenpå.
 // Kortet forbliver åbent nedenunder, så man ser det samme område, når man går tilbage.
 export default function MapStack({
   selectedCategories,
