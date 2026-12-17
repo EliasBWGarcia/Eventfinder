@@ -29,7 +29,6 @@ import {
   sizes,
 } from "../constants/theme";
 
-// Gemte-fanen.
 export default function FavoritesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { user, loading } = useAuth();
@@ -49,7 +48,6 @@ export default function FavoritesScreen({ navigation }) {
       <Text style={styles.title} accessibilityRole="header">
         Gemte
       </Text>
-      {/* Gæster har ingen konto, så de ser kun login. */}
       {user && (
         <ProfileButton
           user={user}
@@ -91,7 +89,6 @@ export default function FavoritesScreen({ navigation }) {
   );
 }
 
-// header er overskriften med profilbilledet fra FavoritesScreen.
 function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
   const [query, setQuery] = useState("");
   // null, indtil den første liste er hentet.
@@ -104,8 +101,6 @@ function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
     return unsubscribe;
   }, [user.uid]);
 
-  // Søgning: titlen skal indeholde det, der er skrevet. Store og små bogstaver ignoreres.
-  // En tom søgning viser alle favoritter.
   const search = query.trim().toLowerCase();
   const shownFavorites = (favorites ?? []).filter((favorite) =>
     // ?? "" så en favorit uden titel ikke får søgningen til at crashe.
@@ -146,7 +141,6 @@ function SavedEvents({ user, header, contentStyle, onOpenFavorite }) {
       data={shownFavorites}
       keyExtractor={(favorite) => favorite.id}
       renderItem={({ item, index }) => (
-        // Rækkerne sidder sammen i en hvid boks med runde hjørner øverst og nederst.
         <View
           style={[
             styles.listItem,

@@ -1,4 +1,3 @@
-// Laver en periode fra PeriodFilter om til en start- og slutdato.
 export function getPeriodRange(period) {
   const start = new Date();
   start.setHours(0, 0, 0, 0);

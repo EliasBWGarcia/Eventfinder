@@ -26,9 +26,6 @@ import {
 
 const SLIDE_MS = 180;
 
-// Pop op nederst på kortet, når der trykkes på en markør.
-// Har stedet flere events, trækker man pop op'en til venstre for at se det næste
-// og til højre for at se det forrige.
 export default function EventPopup({ events, onOpen, onClose }) {
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
@@ -72,7 +69,6 @@ export default function EventPopup({ events, onOpen, onClose }) {
     onPanResponderRelease: (_, { dx }) => {
       const step = dx < 0 ? 1 : -1;
       const draggedFar = Math.abs(dx) > width / 4;
-      // Er der ikke flere events i den retning, glider pop op'en tilbage.
       if (draggedFar && events[current + step]) changeEvent(step);
       else slideTo(0);
     },
@@ -112,7 +108,6 @@ export default function EventPopup({ events, onOpen, onClose }) {
           <Text style={styles.info} numberOfLines={1}>
             {formatEventTime(event.startsAt)}
           </Text>
-          {/* Viser, at der er flere events at trække til. */}
           {events.length > 1 && (
             <Text style={styles.position}>
               {current + 1} af {events.length}
@@ -194,7 +189,6 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.textMuted,
   },
-  // Stedet er lidt federe end tidspunktet.
   place: {
     fontFamily: fonts.semibold,
   },

@@ -9,7 +9,6 @@ export function formatBirthday(text) {
     .join(".");
 }
 
-// True, hvis teksten er en rigtig dato, som ikke ligger i fremtiden.
 export function isValidBirthday(text) {
   if (text.length !== 10) return false;
   const [day, month, year] = text.split(".").map(Number);

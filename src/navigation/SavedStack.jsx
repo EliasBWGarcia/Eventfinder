@@ -7,7 +7,6 @@ import { eventDetailOptions } from "./eventDetailOptions";
 
 const Stack = createNativeStackNavigator();
 
-// Gemte-fanen: listen først, og profilskærmen eller detaljesiden ovenpå.
 export default function SavedStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -17,7 +16,6 @@ export default function SavedStack() {
         component={ProfileScreen}
         options={{ ...eventDetailOptions, title: "Konto" }}
       />
-      {/* Samme detaljeside som på kortet, så tilbage-pilen fører til Gemte. */}
       <Stack.Screen
         name="EventDetail"
         component={EventDetailScreen}
