@@ -7,10 +7,10 @@ export async function getProfile(uid) {
   return snapshot.exists() ? snapshot.data() : {};
 }
 
-export function saveProfile(uid, { firstName, lastName, birthday }) {
+export function saveProfile(uid, { firstName, lastName }) {
   return setDoc(
     doc(db, "users", uid),
-    { firstName, lastName, birthday },
+    { firstName, lastName },
     { merge: true },
   );
 }

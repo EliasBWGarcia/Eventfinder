@@ -12,7 +12,7 @@ Appen er vores aflevering i Mobile Development. Opgaver, krav og fordeling i gru
 | Kort       | Se events som markører, find din egen position, søg på titel, og filtrér på kategori og periode. Har et sted flere events, swiper man mellem dem. |
 | Detaljer   | Læs om eventet, gem det, skriv en note, og åbn eventets side hos Billetto eller biblioteket.                                                     |
 | Gemte      | Opret konto, log ind eller nulstil adgangskoden. Derefter vises de gemte events, som man kan søge i, åbne og fjerne.                              |
-| Konto      | Ret navn, fødselsdag og profilbillede (kamera eller album), og log ud.                                                                           |
+| Konto      | Ret navn og profilbillede (kamera eller album), og log ud.                                                                                        |
 
 ## Teknologi
 
@@ -84,7 +84,7 @@ En favorit er en kopi af de felter, listen viser. Derfor bliver den i Gemte, ogs
 | Sted                              | Indhold                                 | Adgang                                        |
 | --------------------------------- | --------------------------------------- | --------------------------------------------- |
 | `events/{id}`                     | Events fra begge kilder                 | Alle kan læse. Kun `syncEvents` kan skrive.   |
-| `users/{uid}`                     | Navn, fødselsdag og billedets filnavn   | Kun brugeren selv                             |
+| `users/{uid}`                     | Navn og billedets filnavn               | Kun brugeren selv                             |
 | `users/{uid}/favorites/{eventId}` | Gemte events og noter                   | Kun brugeren selv                             |
 | Storage: `profile-images/{uid}.jpg` | Profilbillede                         | Kun brugeren selv. Skal være under 5 MB.      |
 

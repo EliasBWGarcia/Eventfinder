@@ -20,14 +20,12 @@ import {
   saveProfile,
   getProfilePhotoUrl,
 } from "../services/profile";
-import { formatBirthday, isValidBirthday } from "../utils/birthday";
 import { colors, fonts, fontSizes, spacing, radii } from "../constants/theme";
 
 export default function ProfileScreen({ navigation }) {
   const { user } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [birthday, setBirthday] = useState("");
   const [locationOn, setLocationOn] = useState(null);
   const [saving, setSaving] = useState(false);
   const [photoUrl, setPhotoUrl] = useState(null);
@@ -38,7 +36,6 @@ export default function ProfileScreen({ navigation }) {
         const profile = await getProfile(user.uid);
         setFirstName(profile.firstName ?? "");
         setLastName(profile.lastName ?? "");
-        setBirthday(profile.birthday ?? "");
         if (profile.photoFileName) {
           setPhotoUrl(await getProfilePhotoUrl(profile.photoFileName));
         }
@@ -68,17 +65,11 @@ export default function ProfileScreen({ navigation }) {
   }
 
   async function handleSave() {
-    if (birthday && !isValidBirthday(birthday)) {
-      Alert.alert("Ugyldig fødselsdag", "Skriv den som dag, måned og år.");
-      return;
-    }
-
     setSaving(true);
     try {
       await saveProfile(user.uid, {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        birthday,
       });
       navigation.goBack();
     } catch {
@@ -123,18 +114,6 @@ export default function ProfileScreen({ navigation }) {
           editable={!saving}
           value={lastName}
           onChangeText={setLastName}
-        />
-
-        <Text style={[styles.label, styles.secondLabel]}>Fødselsdag</Text>
-        <TextInput
-          style={styles.input}
-          accessibilityLabel="Fødselsdag"
-          placeholder="DD.MM.ÅÅÅÅ"
-          placeholderTextColor={colors.inkMuted}
-          keyboardType="number-pad"
-          editable={!saving}
-          value={birthday}
-          onChangeText={(text) => setBirthday(formatBirthday(text))}
         />
 
         <View style={styles.list}>
