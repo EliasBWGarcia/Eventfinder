@@ -1,47 +1,74 @@
 # EventFinder
 
-EventFinder er en mobilapp til at finde events i København på et kort. Gæster kan søge og læse om events. Med en konto kan man også gemme events, skrive noter på dem og have en profil.
+EventFinder er en mobilapp til at finde events i København på et kort. Alle kan søge i events og læse om dem. Med en konto kan man også gemme events, skrive noter på dem og have en profil.
 
-Appen er bygget med Expo (SDK 58), React Native, almindelig JavaScript og Firebase.
+Appen er vores aflevering i Mobile Development. Opgaver, krav og fordeling i gruppen står i [docs/KANBAN.md](docs/KANBAN.md).
+
+## Det kan appen
+
+| Skærm      | Funktioner                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Velkomst   | Vælg de kategorier, kortet skal starte med.                                                                                                      |
+| Kort       | Se events som markører, find din egen position, søg på titel, og filtrér på kategori og periode. Har et sted flere events, swiper man mellem dem. |
+| Detaljer   | Læs om eventet, gem det, skriv en note, og åbn eventets side hos Billetto eller biblioteket.                                                     |
+| Gemte      | Opret konto, log ind eller nulstil adgangskoden. Derefter vises de gemte events, som man kan søge i, åbne og fjerne.                              |
+| Konto      | Ret navn, fødselsdag og profilbillede (kamera eller album), og log ud.                                                                           |
+
+## Teknologi
+
+- **App:** Expo SDK 58, React Native og JavaScript
+- **Navigation:** React Navigation med to faner og en stack i hver
+- **Kort og position:** `react-native-maps` og `expo-location`
+- **Backend:** Firebase Authentication, Firestore, Storage og Cloud Functions
+- **Eksterne API'er:** Billetto, Københavns Biblioteker og Geoapify
 
 ## Kom i gang
 
+Du skal bruge Node.js, Expo Go på telefonen (eller en simulator) og værdierne fra gruppens Firebase-projekt.
+
 ```bash
 npm install
-cp .env.example .env   # udfyld med værdierne fra Firebase-konsollen
-npx expo start         # åbn appen i Expo Go
-npx expo lint          # tjek koden
+cp .env.example .env
 ```
 
-`.env` må aldrig committes.
+Udfyld `.env` med værdierne fra Firebase-konsollen, og start appen:
 
-## Appens to faner
+```bash
+npx expo start
+```
 
-- **Kort:** events som markører. Man kan søge på titel og filtrere på kategori og periode. Et tryk på en markør viser en pop op, som åbner detaljesiden. Har stedet flere events, trækker man pop op'en til siden for at skifte mellem dem.
-- **Gemte:** login for gæster og listen over gemte events for brugere. Profilbilledet øverst åbner Konto, hvor man kan ændre navn, fødselsdag og billede og logge ud.
+Scan QR-koden med telefonen. `.env` må aldrig committes.
 
-Før fanerne vises en velkomstskærm, hvor man kan vælge kategorier.
+Cloud Function'en kører på Firebase, så man behøver ikke starte den for at bruge appen.
+
+| Kommando         | Formål                      |
+| ---------------- | --------------------------- |
+| `npx expo lint`  | Tjekker koden for fejl      |
+| `npm run format` | Formaterer koden (Prettier) |
 
 ## Sådan hænger koden sammen
 
-Appens skærme taler aldrig direkte med Firebase. Det gør filerne i `services/`:
+Skærme og komponenter taler aldrig direkte med Firebase. Det gør kun filerne i `src/services/`.
 
 ```text
-screen → (hook) → service → Firebase
+skærm eller komponent → (hook) → service → Firebase
 ```
 
-**Events fra kilde til skærm**
+### Fra kilde til kort
 
 ```text
 Billetto og Københavns Biblioteker
   → syncEvents (Cloud Function, hver dag kl. 06)
-  → Firestore: events
-  → services/events.js → kortet → detaljesiden
+  → Firestore: events/{id}
+  → services/events.js
+  → kortet → detaljesiden
 ```
 
-Begge kilder laves om til det samme eventformat, så appen ikke kender forskel på dem. Bibliotekerne oplyser kun en adresse, så Geoapify finder koordinaterne. Formatet står i `docs/KANBAN.md`.
+`syncEvents` henter events, der starter inden for de næste 30 dage, og sletter dem, der startede før i dag. Begge kilder laves om til [samme eventformat](docs/KANBAN.md#appens-eventformat), så appen ikke behøver kende kildernes egne formater. Bibliotekerne oplyser kun en adresse, så Geoapify finder koordinaterne.
 
-**Gem et event**
+Kortet henter alle events én gang. Søgning og filtre kører derefter på telefonen.
+
+### Gem et event
 
 ```text
 "Gem event" på detaljesiden
@@ -50,41 +77,57 @@ Begge kilder laves om til det samme eventformat, så appen ikke kender forskel p
   → Gemte, som lytter med onSnapshot og opdaterer sig selv
 ```
 
-## Struktur
+En favorit er en kopi af de felter, listen viser. Derfor bliver den i Gemte, også når eventet er overstået og slettet fra `events`.
+
+### Data i Firebase
+
+| Sted                              | Indhold                                 | Adgang                                        |
+| --------------------------------- | --------------------------------------- | --------------------------------------------- |
+| `events/{id}`                     | Events fra begge kilder                 | Alle kan læse. Kun `syncEvents` kan skrive.   |
+| `users/{uid}`                     | Navn, fødselsdag og billedets filnavn   | Kun brugeren selv                             |
+| `users/{uid}/favorites/{eventId}` | Gemte events og noter                   | Kun brugeren selv                             |
+| Storage: `profile-images/{uid}.jpg` | Profilbillede                         | Kun brugeren selv. Skal være under 5 MB.      |
+
+Reglerne ligger i `firebase/`.
+
+## Mappestruktur
 
 ```text
 index.js            Starter appen
 src/
   App.js            Skrifttype, velkomstskærm og navigation
-  navigation/       De to faner og en stack i hver fane
+  navigation/       De to faner og deres stacks
   screens/          En fil pr. skærm
-  components/       Mindre dele, i en mappe pr. skærm
-  hooks/useAuth.js  Fortæller en skærm, hvem der er logget ind
-  services/         Al kontakt med Firebase: auth, events, favorites og profile
+  components/       Mindre dele, samlet efter hvor de bruges
+  hooks/            useAuth fortæller, hvem der er logget ind
+  services/         Al kontakt med Firebase
   constants/        Farver, størrelser og kategorier
-  utils/            Formatering af datoer og tekst, og beregning af perioder
+  utils/            Datoer, perioder, tekst og gruppering af events
+assets/             Billeder og ikoner
 functions/          Cloud Function'en syncEvents
-firebase/           Regler for Firestore og Storage
-docs/KANBAN.md      Opgaver og eventformat
+firebase/           Adgangsregler for Firestore og Storage
+docs/KANBAN.md      Opgaver, krav og eventformat
 ```
 
-## Adgang
+## Deploy af backend
 
-- Alle kan læse events. Kun `syncEvents` kan skrive dem.
-- En bruger kan kun læse og skrive sin egen profil, sine egne favoritter og sit eget profilbillede.
-- Et profilbillede skal være en billedfil på under 5 MB.
-
-## Deploy
+Kræver Firebase CLI og adgang til projektet.
 
 ```bash
+npm install --prefix functions
 firebase deploy --only functions
-firebase deploy --only firestore:rules
-firebase deploy --only storage
+firebase deploy --only firestore:rules,storage
 ```
 
-Nøglerne til Billetto og Geoapify ligger som Firebase secrets, ikke i koden.
+Nøglerne til Billetto og Geoapify ligger som Firebase secrets og ikke i koden. De sættes sådan:
+
+```bash
+firebase functions:secrets:set BILLETTO_API_KEYPAIR
+firebase functions:secrets:set GEOAPIFY_API_KEY
+```
 
 ## Kendte begrænsninger
 
 - Events uden koordinater vises ikke på kortet.
 - Events, der startede før i dag, kommer ikke med, selvom de stadig er i gang.
+- Er et gemt event slettet fra `events`, står det stadig i Gemte, men detaljesiden kan ikke vise det.
