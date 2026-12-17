@@ -8,14 +8,12 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
 
 import { getCategory } from "../../constants/categories";
 import { formatEventTime } from "../../utils/formatEvent";
@@ -30,8 +28,6 @@ import {
   shadows,
 } from "../../constants/theme";
 
-const SLIDE_MS = 180;
-
 export default function EventPopup({ events, onOpen, onClose }) {
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
@@ -44,35 +40,25 @@ export default function EventPopup({ events, onOpen, onClose }) {
   const hasNext = current < events.length - 1;
   const hasPrevious = current > 0;
 
-  function showEvent(step) {
-    setIndex(current + step);
-    dragX.value = step * width;
-    dragX.value = withTiming(0, { duration: SLIDE_MS });
-  }
-
-  const pan = Gesture.Pan()
-    .enabled(events.length > 1)
-    .activeOffsetX([-spacing.sm, spacing.sm])
-    .onUpdate((drag) => {
+  const pan = usePanGesture({
+    runOnJS: true,
+    enabled: events.length > 1,
+    activeOffsetX: [-spacing.sm, spacing.sm],
+    onUpdate: (drag) => {
       dragX.value = drag.translationX;
-    })
-    .onEnd((drag, success) => {
+    },
+    onDeactivate: (drag) => {
       const step = drag.translationX < 0 ? 1 : -1;
       const draggedFar = Math.abs(drag.translationX) > width / 4;
       const canChange = step === 1 ? hasNext : hasPrevious;
 
-      if (success && draggedFar && canChange) {
-        dragX.value = withTiming(
-          -step * width,
-          { duration: SLIDE_MS },
-          (finished) => {
-            if (finished) scheduleOnRN(showEvent, step);
-          },
-        );
-      } else {
-        dragX.value = withSpring(0);
+      if (draggedFar && canChange) {
+        setIndex(current + step);
+        dragX.value = step * width;
       }
-    });
+      dragX.value = withSpring(0, { duration: 400, dampingRatio: 0.7 });
+    },
+  });
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: dragX.value }],
