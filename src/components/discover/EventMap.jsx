@@ -23,7 +23,6 @@ const CITY_REGION = {
   longitudeDelta: 0.04,
 };
 
-// Tættere zoom, når kortet centreres på brugeren.
 const USER_ZOOM = {
   latitudeDelta: 0.012,
   longitudeDelta: 0.012,
@@ -42,15 +41,10 @@ const QUIET_MAP_STYLE = [
   },
 ];
 
-// Kort over København (Apple Maps på iOS, Google Maps på Android).
-// Viser en markør for hvert sted fra groupByPlace.
-// onSelectPlace(place) kaldes, når der trykkes på en markør, og onPressMap, når der trykkes på selve kortet.
 export default function EventMap({ places, onSelectPlace, onPressMap }) {
   const mapRef = useRef(null);
-  // Brugerens position, eller null hvis den ikke er tilgængelig.
   const [location, setLocation] = useState(null);
 
-  // Spørg efter brugerens position én gang.
   useEffect(() => {
     // Ignorér resultatet, hvis skærmen er lukket.
     let active = true;
@@ -78,7 +72,6 @@ export default function EventMap({ places, onSelectPlace, onPressMap }) {
     };
   }, []);
 
-  // Flyt kortet hen til brugeren, når positionen er kendt.
   useEffect(() => {
     if (location) {
       mapRef.current?.animateToRegion(

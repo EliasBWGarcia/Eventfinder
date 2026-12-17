@@ -1,5 +1,3 @@
-// Små hjælpefunktioner til at vise et events data som tekst.
-
 // Laver `startsAt` (en Firestore-dato) om til fx "fre. 18. dec. kl. 20.00".
 export function formatEventTime(startsAt) {
   if (!startsAt) return "";
@@ -18,7 +16,6 @@ export function formatEventTime(startsAt) {
   return `${day} kl. ${time}`;
 }
 
-// Vi laver HTML om til ren tekst.
 export function toPlainText(text) {
   if (!text) return "";
   return text

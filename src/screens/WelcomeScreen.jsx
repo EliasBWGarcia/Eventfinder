@@ -9,7 +9,6 @@ import {
 import { Image as Icon } from "expo-image";
 import { categories, toggleCategory } from "../constants/categories";
 
-// Farver fra Figma-designet
 const WHITE_TEXT = "#FFFFF7";
 const DARK_GREEN = "#213D34";
 
@@ -20,22 +19,18 @@ export default function WelcomeScreen({
 }) {
   return (
     <View style={styles.background}>
-      {/* Baggrundsbillede bag alt indhold */}
       <Image
         source={require("../../assets/login-background.png")}
         style={styles.image}
         resizeMode="cover"
       />
 
-      {/* Let mørkt lag oven på billedet */}
       <ScrollView style={styles.overlay} contentContainerStyle={styles.content}>
-        {/* Toppen: app-navn */}
         <View>
           <Text style={styles.city}>KØBENHAVN</Text>
           <Text style={styles.title}>Event Finder</Text>
         </View>
 
-        {/* Bunden: knapper */}
         <View>
           <Text style={styles.tagline}>Vælg kategorier</Text>
 
@@ -98,7 +93,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 112,
     paddingBottom: 80,
-    // Skubber toppen op og knapperne ned i bunden
     justifyContent: "space-between",
   },
   city: {

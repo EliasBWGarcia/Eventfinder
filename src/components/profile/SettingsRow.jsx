@@ -13,7 +13,6 @@ const CHEVRON = require("../../../assets/settings/chevron.svg");
 const CHEVRON_WIDTH = 12;
 const CHEVRON_HEIGHT = 16;
 
-// `destructive` viser rød tekst og ingen pil (Log ud).
 export default function SettingsRow({
   label,
   value,

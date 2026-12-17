@@ -1,4 +1,3 @@
-// Cloud Functions for EventFinder. Kører på Firebase, ikke i appen.
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { onSchedule } from "firebase-functions/scheduler";

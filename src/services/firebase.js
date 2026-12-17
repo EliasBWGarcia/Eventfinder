@@ -1,5 +1,3 @@
-// Samler Firebase-klientens opsætning ét sted.
-// Resten af appen importerer `db`, `auth` og `storage` herfra og ser aldrig selve opsætningen.
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import {

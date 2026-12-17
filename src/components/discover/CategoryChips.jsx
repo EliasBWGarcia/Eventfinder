@@ -10,8 +10,6 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// En række kategori-knapper. Et tryk vælger eller fravælger en kategori.
-// Er ingen kategorier valgt, vises alle events.
 export default function CategoryChips({
   selectedCategories,
   setSelectedCategories,
@@ -81,7 +79,6 @@ const styles = StyleSheet.create({
   row: {
     gap: spacing.sm,
   },
-  // Ikke valgt: diskret, hvid med en tynd kant og grå tekst.
   chip: {
     height: sizes.searchHeight,
     justifyContent: "center",
@@ -91,8 +88,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  // Valgte kategorier fyldes med deres egen farve (sættes i koden ovenfor).
-  // "Alle" fyldes i stedet med den primære farve.
   allSelectedChip: {
     borderColor: colors.primary,
     backgroundColor: colors.primary,

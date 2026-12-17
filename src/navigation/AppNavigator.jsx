@@ -11,7 +11,6 @@ const SAVED_ICON = require("../../assets/tabs/tab-saved.svg");
 
 const Tab = createBottomTabNavigator();
 
-// Navigatoren giver selv den aktive eller inaktive farve med som color.
 function renderMapIcon({ color }) {
   return <Image source={MAP_ICON} tintColor={color} style={styles.icon} />;
 }

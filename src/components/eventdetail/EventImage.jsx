@@ -3,9 +3,6 @@ import { Image } from "expo-image";
 
 import { radii, sizes } from "../../constants/theme";
 
-// Det store billede øverst på detaljesiden.
-// Events uden billede får i stedet kategoriens ikon på kategoriens farve.
-// `category` er appens kategori fra getCategory().
 export default function EventImage({ imageUrl, category }) {
   if (imageUrl) {
     return (

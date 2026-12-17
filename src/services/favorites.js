@@ -1,5 +1,3 @@
-// Gemmer, fjerner og henter brugerens favoritter i Firestore.
-// En favorit ligger i users/{uid}/favorites/{eventId}, så hver bruger kun ser sine egne.
 import {
   collection,
   deleteDoc,
@@ -38,20 +36,15 @@ export function removeFavorite(uid, eventId) {
   return deleteDoc(favoriteRef(uid, eventId));
 }
 
-// Henter én favorit. Returnerer null, hvis brugeren ikke har gemt eventet.
 export async function getFavorite(uid, eventId) {
   const snapshot = await getDoc(favoriteRef(uid, eventId));
   return snapshot.exists() ? snapshot.data() : null;
 }
 
-// Gemmer brugerens note på en favorit. updateDoc ændrer kun note-feltet.
 export function saveNote(uid, eventId, note) {
   return updateDoc(favoriteRef(uid, eventId), { note });
 }
 
-// Lytter på brugerens favoritter, nyeste først.
-// callback kaldes med hele listen med det samme og igen, hver gang en favorit gemmes eller fjernes.
-// Returnerer en funktion, der stopper lytteren. Den skal kaldes, når skærmen lukker.
 export function listenToFavorites(uid, callback) {
   const favoritesQuery = query(
     collection(db, "users", uid, "favorites"),

@@ -6,7 +6,6 @@ import Avatar from "../profile/Avatar";
 import { getProfile, getProfilePhotoUrl } from "../../services/profile";
 import { sizes } from "../../constants/theme";
 
-// Brugerens profilbillede øverst i Gemte. Et tryk åbner Konto.
 export default function ProfileButton({ user, onPress }) {
   const [photoUrl, setPhotoUrl] = useState(null);
 

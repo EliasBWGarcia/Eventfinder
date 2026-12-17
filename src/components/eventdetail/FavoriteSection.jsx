@@ -26,13 +26,8 @@ import {
   sizes,
 } from "../../constants/theme";
 
-// Brugerens del af detaljesiden: Gem event-knappen og noten.
-// Den ligger for sig selv, så EventDetailScreen kun skal hente og vise eventet.
 export default function FavoriteSection({ event }) {
-  // Gæster kan se detaljesiden, så user er null, hvis man ikke er logget ind.
-  // loading er true, indtil Firebase har svaret.
   const { user, loading } = useAuth();
-  // Om eventet er gemt som favorit, og om der gemmes eller fjernes lige nu.
   const [saved, setSaved] = useState(false);
   const [savingFavorite, setSavingFavorite] = useState(false);
   // Den gemte note og teksten i inputfeltet. draft er null, når feltet er lukket.
@@ -40,8 +35,6 @@ export default function FavoriteSection({ event }) {
   const [draft, setDraft] = useState(null);
   const [savingNote, setSavingNote] = useState(false);
 
-  // Tjek, om brugeren allerede har gemt eventet, så knappen viser det rigtige.
-  // Er det gemt, hentes noten også, så den vises i boksen.
   useEffect(() => {
     if (!user) return;
     let active = true;
@@ -67,7 +60,6 @@ export default function FavoriteSection({ event }) {
     };
   }, [user, event.id]);
 
-  // Et tryk gemmer eventet, og et nyt tryk fjerner det igen.
   async function handleToggleFavorite() {
     if (!user) {
       Alert.alert(
@@ -95,7 +87,6 @@ export default function FavoriteSection({ event }) {
     }
   }
 
-  // Gemmer noten på favoritten i Firestore og lukker inputfeltet.
   // En tom tekst sletter noten.
   async function handleSaveNote(newNote) {
     setSavingNote(true);
@@ -158,7 +149,6 @@ export default function FavoriteSection({ event }) {
         )}
       </View>
 
-      {/* Et tryk på noten åbner inputfeltet med den gemte tekst. */}
       {!!note && draft === null && (
         <View style={styles.noteRow}>
           <Pressable
@@ -203,7 +193,6 @@ export default function FavoriteSection({ event }) {
             editable={!savingNote}
             value={draft}
             onChangeText={setDraft}
-            // Luk feltet, hvis det forlades uden tekst.
             onBlur={() => {
               if (!draft.trim()) setDraft(null);
             }}
@@ -227,7 +216,6 @@ export default function FavoriteSection({ event }) {
 }
 
 const styles = StyleSheet.create({
-  // Rækken med Gem event/Gemt og Ny note.
   actions: {
     flexDirection: "row",
     gap: spacing.sm,
@@ -244,7 +232,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  // Når eventet er gemt, får knappen en lysegrøn baggrund.
   favoriteButtonSaved: {
     borderColor: colors.highlight,
     backgroundColor: colors.highlight,
@@ -254,7 +241,6 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.subhead,
     color: colors.primary,
   },
-  // Noten eller inputfeltet med en knap til højre, som får samme højde.
   noteRow: {
     flexDirection: "row",
     gap: spacing.sm,

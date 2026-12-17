@@ -25,7 +25,6 @@ import {
 
 const TITLE = "Eventfinder";
 
-// Kort-fanen.
 export default function DiscoverScreen({
   navigation,
   selectedCategories,
@@ -40,7 +39,6 @@ export default function DiscoverScreen({
   // Nøglen på det sted, hvis pop op vises, eller null.
   const [selectedKey, setSelectedKey] = useState(null);
 
-  // Hent events én gang, når Kort-fanen åbnes.
   useEffect(() => {
     async function loadEvents() {
       try {
@@ -66,7 +64,6 @@ export default function DiscoverScreen({
   const search = query.trim().toLowerCase();
 
   const filteredEvents = events.filter((event) => {
-    // Søgning: titlen skal indeholde det, der er skrevet. Store og små bogstaver ignoreres.
     // ?? "" så et event uden titel ikke får søgningen til at crashe.
     if (!(event.title ?? "").toLowerCase().includes(search)) return false;
 
@@ -76,7 +73,6 @@ export default function DiscoverScreen({
     const endsAt = event.endsAt.toDate();
     if (startsAt >= period.end || endsAt <= period.start) return false;
 
-    // Kategorier: er ingen kategorier valgt, vises alle.
     if (selectedCategories.length === 0) return true;
     const category = getCategory(event.category);
     return selectedCategories.includes(category.id);
@@ -125,7 +121,6 @@ export default function DiscoverScreen({
             key={selectedPlace.key}
             events={selectedPlace.events}
             onClose={() => setSelectedKey(null)}
-            // Kun id'et sendes med. Detaljesiden henter selv eventet.
             onOpen={(event) =>
               navigation.navigate("EventDetail", { eventId: event.id })
             }
@@ -195,7 +190,6 @@ const styles = StyleSheet.create({
   mapArea: {
     flex: 1,
   },
-  // Lille boks øverst på kortet til indlæsning, ingen events og fejl.
   message: {
     position: "absolute",
     top: spacing.lg,
